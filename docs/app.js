@@ -176,8 +176,8 @@ function howTo() {
 }
 
 function changeLog() {
-  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: innerWidth < 560 ? 'short' : 'long', day: 'numeric' });
-  const list = el('ol.timeline', { tabIndex: 0 }, t('changeLog').map(([date, title]) => el('li', {}, el('time', { dateTime: date }, day(date)), el('span', {}, title))));
+  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
+  const list = el('ol.timeline', { tabIndex: 0 }, t('changeLog').map(([date, title], i, all) => el('li', {}, el('time', { dateTime: date }, all[i - 1]?.[0] === date ? '' : day(date)) /* once per day */, el('span', {}, title))));
   dialog(el('h2', {}, t('changes')), list, close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
 
