@@ -65,6 +65,7 @@ const SHIELD = '<path d="M12 3l7.500 2.500V12c0 4.500-3 7.500-7.500 9-4.500-1.50
 const STAR = '<path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/>';
 const GEAR = '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>';
 const STOP = '<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx=".5"/>';
+const CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>';
 const PEN = '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/>', CROWN = '<path d="M4 18h16M4.5 14.5 3 6.5l5 3.5 4-6 4 6 5-3.5-1.5 8z"/>';
 const EXIT = '<path d="M14 4H6v16h8M11 12h10M17.5 8.5 21 12l-3.5 3.5"/>', BUG = '<path d="M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM4 8l4 2M20 8l-4 2M3.5 13H8M16 13h4.5M4 19l4-2M20 19l-4-2"/>';
 // Words on wide screens, icons on phones.
@@ -171,6 +172,12 @@ function credit() {
 }
 function howTo() {
   dialog(el('h2', {}, t('howTo')), el('dl', {}, t('rules').map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))), credit(),
+    close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
+}
+
+function changeLog() {
+  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+  dialog(el('h2', {}, t('changes')), el('dl', {}, t('changeLog').map(([date, list]) => el('div', {}, el('dt', {}, day(date)), el('dd', {}, el('ul.changes', {}, list.map(x => el('li', {}, x))))))),
     close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
 
@@ -424,7 +431,7 @@ function home(error) {
     err.textContent = t('err_code');
     err.hidden = false;
   };
-  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, themeButton()), el('div.homebox.split', {},
+  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, themeButton()), el('.corner.low', {}, el('button.link.iconbtn', { type: 'button', title: t('changes'), ariaLabel: t('changes'), onclick: changeLog }, icon(CLOCK))), el('div.homebox.split', {},
     el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['percival', 'assassin', 'merlin'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
     el('.setup', {}, profileFields(draft), err,
     el('.actions', {},

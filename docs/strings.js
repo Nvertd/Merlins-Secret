@@ -6,6 +6,7 @@ export const STRINGS = {
     toLight: 'Switch to light mode', toDark: 'Switch to dark mode', allGames: 'All games',
     yourName: 'Your name', namePlaceholder: 'Name', nameRule: 'English letters and numbers, up to {n}', randomName: 'Random name', changePicture: 'Change picture', removePicture: 'Remove picture',
     createRoom: 'Create a room', roomCode: 'Room code', join: 'Join', joinRoom: 'Join room {code}', backTo: 'Back to room {code}',
+    changes: 'What\u2019s new',
     howTo: 'How to play', rulesShort: 'Rules', settings: 'Settings', save: 'Save', cancel: 'Cancel', close: 'Close', profile: 'Your profile', editProfile: 'Edit your profile',
     copyLink: 'Copy invite link', clickCopy: 'Click to copy link', copyCode: 'Copy room code', codeCopied: 'Room code copied', copied: 'Link copied', qrLabel: 'QR code that opens the invite link for room {code}',
     goesFirst: 'First leader', random: 'Random', host: 'Host', offline: 'Offline', openSeat: 'Open seat', removePlayer: 'Remove {name}',
@@ -60,6 +61,14 @@ export const STRINGS = {
     copyReport: 'Copy report', sendReport: 'Send to GitHub', reportCopied: 'Report copied', reportNote: 'No names, characters or network addresses are included. Sending needs a GitHub account, and the report will be public.',
     err_missing: 'There is no open room with that code. Check it with your host.', err_playing: 'That room is in the middle of a game. Ask the host to return to the room, then join.', err_full: 'That room already has 10 players.',
     err_removed: 'The host removed you from the room.', err_bad: 'Could not join. Reload and try again.', err_picture: 'That file could not be read as a picture. Try a JPG or PNG.', err_code: 'Room codes have 5 letters or numbers.',
+    // Newest first: [date, changes]. Group small changes, and leave out ones players won't notice.
+    changeLog: [
+      ['2026-12-22', [
+        'First version, for 5 to 10 players.',
+        'The game moved from ancient Rome to Camelot, with new characters, quests and pieces.',
+        'Its name changed from Daggers of Rome to Merlin\u2019s Secret.',
+      ]],
+    ],
     rules: [
       ['Two sides', 'The loyal need three of the five quests to succeed. The traitors need three to fail. Your character is secret.'],
       ['The team', 'The leader picks who goes. Everyone votes on it. More than half must approve, or the next player becomes leader. Five rejections in a row and the traitors win.'],

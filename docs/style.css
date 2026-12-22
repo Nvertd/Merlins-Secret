@@ -116,6 +116,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .corner.left { right: auto; left: 16px; }
 .corner.left svg { transform: scaleX(-1); } /* the arrow points out of the room */
 .lobby { padding-top: 64px; } /* keep the QR code clear of the corner buttons */
+.home { position: relative; }
+.corner.low { top: auto; bottom: 8px; }
+.changes { padding-left: 1.2em; display: grid; gap: 4px; margin-top: 4px; }
 .icon { display: grid; place-items: center; }
 .icon svg { width: 22px; height: 22px; }
 .iconbtn { min-width: 44px; display: grid; place-items: center; }
@@ -343,6 +346,8 @@ dialog dt { font-weight: 800; }
 /* ---- Room page in two halves, phones and narrow windows ---- */
 @media (min-width: 861px) { .lobby .homebox { width: min(100%, 980px); grid-template-columns: 420px minmax(0, 1fr); gap: 48px; align-items: center; } }
 @media (max-width: 860px) {
+  .home { padding-top: 56px; } /* clear of the corner buttons */
+  .fan { --cw: 78px; }
   .top { padding: 0 6px; gap: 0; }
   .tool .word { display: none; }
   .tool .icon { display: grid; }
