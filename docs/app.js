@@ -176,9 +176,9 @@ function howTo() {
 }
 
 function changeLog() {
-  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
-  dialog(el('h2', {}, t('changes')), el('dl', {}, t('changeLog').map(([date, list]) => el('div', {}, el('dt', {}, day(date)), el('dd', {}, el('ul.changes', {}, list.map(x => el('li', {}, x))))))),
-    close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
+  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: innerWidth < 560 ? 'short' : 'long', day: 'numeric' });
+  const list = el('ol.timeline', { tabIndex: 0 }, t('changeLog').map(([date, title]) => el('li', {}, el('time', { dateTime: date }, day(date)), el('span', {}, title))));
+  dialog(el('h2', {}, t('changes')), list, close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
 
 // ---- Identity: survives reloads, but separate tabs are separate players -----

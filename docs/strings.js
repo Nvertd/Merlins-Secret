@@ -61,13 +61,10 @@ export const STRINGS = {
     copyReport: 'Copy report', sendReport: 'Send to GitHub', reportCopied: 'Report copied', reportNote: 'No names, characters or network addresses are included. Sending needs a GitHub account, and the report will be public.',
     err_missing: 'There is no open room with that code. Check it with your host.', err_playing: 'That room is in the middle of a game. Ask the host to return to the room, then join.', err_full: 'That room already has 10 players.',
     err_removed: 'The host removed you from the room.', err_bad: 'Could not join. Reload and try again.', err_picture: 'That file could not be read as a picture. Try a JPG or PNG.', err_code: 'Room codes have 5 letters or numbers.',
-    // Newest first: [date, changes]. Group small changes, and leave out ones players won't notice.
+    // Newest first: [date, short title]. Group small changes, and leave out ones players won't notice.
     changeLog: [
-      ['2026-12-22', [
-        'First version, for 5 to 10 players.',
-        'The game moved from ancient Rome to Camelot, with new characters, quests and pieces.',
-        'Its name changed from Daggers of Rome to Merlin\u2019s Secret.',
-      ]],
+      ['2026-12-22', 'New name and setting: Merlin\u2019s Secret, in Camelot'],
+      ['2026-12-22', 'First version, as Daggers of Rome'],
     ],
     rules: [
       ['Two sides', 'The loyal need three of the five quests to succeed. The traitors need three to fail. Your character is secret.'],
