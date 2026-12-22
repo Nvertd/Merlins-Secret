@@ -34,7 +34,7 @@ export class Room {
     this.nextNo = data?.nextNo ?? 1;
     this.first = data?.first ?? null; // who started the last game
     this.pick = data?.pick ?? null; // player id the host chose to go first, or null for random
-    this.extras = data?.extras ?? ['dream']; // characters the host added
+    this.extras = data?.extras ?? ['percival']; // characters the host added
     this.debug = data?.debug ?? false;
     this.lines = data?.lines ?? [];
     this.began = data?.began ?? Date.now();
@@ -126,7 +126,7 @@ export class Room {
         const phase = g.phase;
         if (!this.act(g, p.id, msg)) return;
         // A log can be read while the game is on, so votes, cards and roles stay out of it.
-        this.log(`${p.id} ${msg.t}${msg.t === 'choose' ? ' ' + msg.id : ''}${phase === g.phase ? '' : ` -> ${g.phase} day=${g.day + 1} rejects=${g.rejects} won=${g.days.map(d => (d.ok ? 'L' : 'D')).join('')}`}`);
+        this.log(`${p.id} ${msg.t}${msg.t === 'choose' ? ' ' + msg.id : ''}${phase === g.phase ? '' : ` -> ${g.phase} quest=${g.quest + 1} rejects=${g.rejects} won=${g.quests.map(d => (d.ok ? 'L' : 'D')).join('')}`}`);
         // Many players act in the same step, so it only moves on with the phase.
         if (phase !== g.phase) this.moved();
         break;
@@ -191,7 +191,7 @@ export class Room {
       case 'choose': return G.choose(g, id, msg.id);
       case 'propose': return G.propose(g, id);
       case 'vote': return G.vote(g, id, msg.yes);
-      case 'play': return G.play(g, id, msg.dagger);
+      case 'play': return G.play(g, id, msg.fail);
       case 'strike': return G.strike(g, id, msg.id);
     }
   }

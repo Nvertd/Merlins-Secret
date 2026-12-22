@@ -6,7 +6,7 @@
   --bg: #36393f; --surface: #2f3136; --raise: #40444b; --ink: #f0f1f2; --muted: #b9bbbe; --line: #4f545c;
   --solid: #e3e5e8; --on-solid: #202225; --error: #ff9a8c;
   --pick: #fbc02d; --on-pick: #202225; --turn: #c950e8; --focus: #8ea1ff;
-  --good: #8fcf6a; --bad: #ff8371; --good-solid: #3f7d2b; --bad-solid: #b5382c; --going: #4b5160;
+  --good: #6cb8f5; --bad: #ff8371; --good-solid: #2a6fae; --bad-solid: #b5382c; --going: #4b5160;
   --back: #40444b; --back-mark: #5b616b;
   --card: #1e1f22; --card-line: #4f545c;
   --ease: cubic-bezier(.3, .7, .2, 1);
@@ -19,7 +19,7 @@
   --solid: #232b42; --on-solid: #fff; --error: #a52f10;
   --pick: #e8a300; --focus: #2f59d9;
   --turn: #a02cc4;
-  --good: #3d7626; --bad: #b5321f; --good-solid: #3f7d2b; --bad-solid: #b5382c; --going: #d5ddeb;
+  --good: #0a679e; --bad: #b5321f; --good-solid: #2a6fae; --bad-solid: #b5382c; --going: #d5ddeb;
   --back: #dfe4ec; --back-mark: #b4bccb;
   --card: #fff; --card-line: #cbd2de;
 }
@@ -188,17 +188,17 @@ summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 .game { position: relative; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
 .top { display: flex; align-items: center; justify-content: flex-end; gap: 0 18px; padding: 2px 20px; }
 .tool .icon { display: none; }
-/* Everyone sits in an oval, you at the bottom, with the day in the middle. */
+/* Everyone sits in an oval, you at the bottom, with the quest in the middle. */
 .table { position: relative; width: min(100%, 1180px); height: calc(100dvh - 50px); min-height: 620px; margin: 0 auto; }
 .core { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); width: min(56%, 560px); display: grid; gap: 22px; justify-items: center; }
 .track { display: grid; justify-items: center; gap: 12px; }
-.days { display: flex; gap: 14px; }
-.day { display: grid; justify-items: center; gap: 4px; color: var(--muted); border-radius: 12px; }
+.quests { display: flex; gap: 14px; }
+.quest { display: grid; justify-items: center; gap: 4px; color: var(--muted); border-radius: 12px; }
 .medal { width: 58px; height: 58px; padding: 12px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); transition: background .35s, color .35s, box-shadow .35s; }
-.day.now { color: var(--ink); }
-.day.now .medal { box-shadow: inset 0 0 0 2.5px var(--ink); }
-.day.ok .medal { background: var(--good-solid); color: #fff; box-shadow: none; }
-.day.lost .medal { background: var(--bad-solid); color: #fff; box-shadow: none; }
+.quest.now { color: var(--ink); }
+.quest.now .medal { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.quest.ok .medal { background: var(--good-solid); color: #fff; box-shadow: none; }
+.quest.lost .medal { background: var(--bad-solid); color: #fff; box-shadow: none; }
 .need { display: flex; align-items: center; gap: 3px; font-weight: 800; font-variant-numeric: lining-nums; line-height: 1.2; }
 .two { display: flex; color: var(--bad); }
 .two svg { width: 13px; height: 13px; margin-right: -4px; }
@@ -215,7 +215,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 .choicecard { width: 112px; height: 144px; border-radius: 14px; display: grid; place-content: center; justify-items: center; gap: 10px; background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent); transition: transform .2s var(--ease), background .2s, opacity .2s; }
 .choicecard .icon { color: var(--c); }
 .choicecard .icon svg { width: 54px; height: 54px; stroke-width: 1.8; }
-.flipped .icon svg, .down > .icon svg, .mark.down svg { transform: rotate(180deg); }
+.token { width: 124px; height: 124px; border-radius: 50%; gap: 4px; }
+.token .icon svg { stroke-width: 2.4; }
 .yes, .up { --c: var(--good); } .no, .down { --c: var(--bad); }
 .choicecard:disabled { opacity: .35; cursor: default; }
 .choicecard.chosen { transform: translateY(-6px); background: color-mix(in srgb, var(--c) 24%, var(--card)); box-shadow: inset 0 0 0 2.5px var(--c); }
@@ -348,6 +349,7 @@ dialog dt { font-weight: 800; }
   .tool, .top .iconbtn { min-width: 40px; display: grid; place-items: center; }
   .table { height: auto; min-height: 0; padding: 0 8px max(8px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 10px; }
   .core { display: contents; }
+  .dealing .table { grid-template-rows: auto 1fr auto; }
   .dealing .others { display: none; } /* leaves room for your character */
   .others { order: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .others:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -365,13 +367,14 @@ dialog dt { font-weight: 800; }
   .mine .seat .name { font-size: 1rem; }
   .myrole { --cw: 40px; }
   .track { gap: 6px; }
-  .days { gap: 10px; }
-  .day { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .quests { gap: 10px; }
+  .quest { display: flex; flex-direction: column; align-items: center; gap: 1px; }
   .medal { width: 46px; height: 46px; padding: 9px; }
   .status b { font-size: 1.1875rem; }
   .status small { font-size: .8125rem; }
   .choicecard { width: 100px; height: 108px; gap: 4px; }
   .choicecard .icon svg { width: 44px; height: 44px; }
+  .token { width: 104px; height: 104px; }
   .panel { padding: 16px 20px; }
   .turners { gap: 7px; }
   .turner { width: 50px; height: 70px; }

@@ -1,40 +1,40 @@
 // The rules, with no interface and no timers. The room decides when each step plays.
 // Everything here is the full truth. Only view() may be sent to a player.
 export const MIN_PLAYERS = 5, MAX_PLAYERS = 10;
-export const DAYS = 5, TO_WIN = 3, MAX_REJECTS = 5;
+export const QUESTS = 5, TO_WIN = 3, MAX_REJECTS = 5;
 
-// Conspirators at the table, and how many people each day's task needs.
+// Traitors at the table, and how many people each quest needs.
 export const PLOTTERS = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
 export const CREWS = {
   5: [2, 3, 2, 3, 3], 6: [2, 3, 4, 3, 4], 7: [2, 3, 3, 4, 4],
   8: [3, 4, 4, 5, 5], 9: [3, 4, 4, 5, 5], 10: [3, 4, 4, 5, 5],
 };
-// Daggers that ruin a day's task. Day four takes two once seven or more play.
-export const daggersNeeded = (n, day) => (n >= 7 && day === 3 ? 2 : 1);
+// Fail cards that sink a quest. The fourth takes two once seven or more play.
+export const failsNeeded = (n, quest) => (n >= 7 && quest === 3 ? 2 : 1);
 
-// side: 'loyal' stands with Caesar, 'plot' wants him gone.
+// side: 'loyal' serves Arthur, 'plot' works against him.
 export const ROLES = {
-  spurinna:  { side: 'loyal' }, // the augur: knows the conspirators, and must not be found out
-  calpurnia: { side: 'loyal' }, // dreams of two people: Spurinna and Decimus
-  citizen:   { side: 'loyal' },
-  brutus:    { side: 'plot' },  // names the augur at the end
-  decimus:   { side: 'plot' },  // looks like the augur to Calpurnia
-  cassius:   { side: 'plot' },  // Spurinna cannot see him
-  casca:     { side: 'plot' },  // does not know the other conspirators, nor they him
-  plotter:   { side: 'plot' },
+  merlin:  { side: 'loyal' }, // knows the traitors, and must not be found out
+  percival: { side: 'loyal' }, // sees two people: Merlin and Morgana
+  knight:   { side: 'loyal' },
+  assassin:    { side: 'plot' },  // hunts Merlin at the end
+  morgana:   { side: 'plot' },  // looks like Merlin to Percival
+  mordred:   { side: 'plot' },  // Merlin cannot see him
+  oberon:     { side: 'plot' },  // does not know the other traitors, nor they him
+  traitor:   { side: 'plot' },
 };
 export const sideOf = role => ROLES[role].side;
-// Characters the host can add. Each uses one conspirator's place.
-export const EXTRAS = { dream: ['calpurnia', 'decimus'], cassius: ['cassius'], casca: ['casca'] };
+// Characters the host can add. Each uses one traitor's place.
+export const EXTRAS = { percival: ['percival', 'morgana'], mordred: ['mordred'], oberon: ['oberon'] };
 export const EXTRA_KEYS = Object.keys(EXTRAS);
-// Which of the chosen extras fit this many players. Brutus always takes one place.
+// Which of the chosen extras fit this many players. the Assassin always takes one place.
 export const fitting = (chosen, n) => EXTRA_KEYS.filter(k => chosen.includes(k)).slice(0, Math.max(0, (PLOTTERS[n] ?? 2) - 1));
 
 export function rolesFor(n, chosen = []) {
-  const roles = ['spurinna', 'brutus', ...fitting(chosen, n).flatMap(k => EXTRAS[k])];
+  const roles = ['merlin', 'assassin', ...fitting(chosen, n).flatMap(k => EXTRAS[k])];
   const count = side => roles.filter(r => sideOf(r) === side).length;
-  while (count('plot') < PLOTTERS[n]) roles.push('plotter');
-  while (roles.length < n) roles.push('citizen');
+  while (count('plot') < PLOTTERS[n]) roles.push('traitor');
+  while (roles.length < n) roles.push('knight');
   return roles;
 }
 
@@ -47,24 +47,24 @@ export function shuffle(list, below) {
 export function newGame(ids, start, no, chosen, below) {
   const roles = shuffle(rolesFor(ids.length, chosen), below);
   return {
-    no, phase: 'roles', leader: start, day: 0, rejects: 0, crew: [], votes: {}, cards: {}, ready: [],
+    no, phase: 'roles', leader: start, quest: 0, rejects: 0, crew: [], votes: {}, cards: {}, ready: [],
     seats: ids.map((id, i) => ({ id, role: roles[i] })),
     log: [],  // every proposal with its votes
-    days: [], // how each finished day went: { ok, daggers, crew }
+    quests: [], // how each finished quest went: { ok, fails, crew }
     target: null, winner: null, why: null,
   };
 }
 const seat = (g, id) => g.seats.find(s => s.id === id);
-export const crewSize = g => CREWS[g.seats.length][g.day];
+export const crewSize = g => CREWS[g.seats.length][g.quest];
 export const leaderId = g => g.seats[g.leader].id;
 
-// What a player learned at the start: [{ id, as }], as 'plot' or 'dream'.
+// What a player learned at the start: [{ id, as }], as 'plot' or 'percival'.
 export function knows(g, id) {
   const { role } = seat(g, id);
   const list = (as, test) => g.seats.filter(s => s.id !== id && test(s.role)).map(s => ({ id: s.id, as }));
-  if (role === 'spurinna') return list('plot', r => sideOf(r) === 'plot' && r !== 'cassius');
-  if (role === 'calpurnia') return list('dream', r => r === 'spurinna' || r === 'decimus');
-  if (sideOf(role) === 'plot' && role !== 'casca') return list('plot', r => sideOf(r) === 'plot' && r !== 'casca');
+  if (role === 'merlin') return list('plot', r => sideOf(r) === 'plot' && r !== 'mordred');
+  if (role === 'percival') return list('percival', r => r === 'merlin' || r === 'morgana');
+  if (sideOf(role) === 'plot' && role !== 'oberon') return list('plot', r => sideOf(r) === 'plot' && r !== 'oberon');
   return [];
 }
 
@@ -94,28 +94,28 @@ export function vote(g, id, yes) {
   g.votes[id] = yes;
   if (Object.keys(g.votes).length === g.seats.length) {
     const up = Object.values(g.votes).filter(Boolean).length;
-    g.log.push({ day: g.day, leader: leaderId(g), crew: g.crew, votes: g.votes, passed: up * 2 > g.seats.length }); // a tie fails
+    g.log.push({ quest: g.quest, leader: leaderId(g), crew: g.crew, votes: g.votes, passed: up * 2 > g.seats.length }); // a tie fails
     if (!g.log.at(-1).passed) g.rejects++;
     g.phase = 'votes';
   }
   return true;
 }
-export function play(g, id, dagger) {
-  if (g.phase !== 'task' || !g.crew.includes(id) || typeof dagger !== 'boolean' || g.cards[id] === dagger) return false;
-  if (dagger && sideOf(seat(g, id).role) === 'loyal') return false;
-  g.cards[id] = dagger;
+export function play(g, id, fail) {
+  if (g.phase !== 'task' || !g.crew.includes(id) || typeof fail !== 'boolean' || g.cards[id] === fail) return false;
+  if (fail && sideOf(seat(g, id).role) === 'loyal') return false;
+  g.cards[id] = fail;
   if (Object.keys(g.cards).length === g.crew.length) {
-    const daggers = Object.values(g.cards).filter(Boolean).length;
-    g.days.push({ ok: daggers < daggersNeeded(g.seats.length, g.day), daggers, crew: g.crew });
+    const fails = Object.values(g.cards).filter(Boolean).length;
+    g.quests.push({ ok: fails < failsNeeded(g.seats.length, g.quest), fails, crew: g.crew });
     g.cards = {}; // who played what is never kept
     g.phase = 'result';
   }
   return true;
 }
 export function strike(g, id, who) {
-  if (g.phase !== 'strike' || seat(g, id)?.role !== 'brutus' || !seat(g, who) || sideOf(seat(g, who).role) === 'plot') return false;
+  if (g.phase !== 'strike' || seat(g, id)?.role !== 'assassin' || !seat(g, who) || sideOf(seat(g, who).role) === 'plot') return false;
   g.target = who;
-  const hit = seat(g, who).role === 'spurinna';
+  const hit = seat(g, who).role === 'merlin';
   end(g, hit ? 'plot' : 'loyal', hit ? 'struck' : 'missed');
   return true;
 }
@@ -139,13 +139,13 @@ export function afterVotes(g) {
 }
 export function afterResult(g) {
   if (g.phase !== 'result') return;
-  const won = g.days.filter(d => d.ok).length;
+  const won = g.quests.filter(d => d.ok).length;
   if (won >= TO_WIN) g.phase = 'strike';
-  else if (g.days.length - won >= TO_WIN) end(g, 'plot', 'days');
-  else { g.day++; nextLeader(g); }
+  else if (g.quests.length - won >= TO_WIN) end(g, 'plot', 'quests');
+  else { g.quest++; nextLeader(g); }
 }
-// The deciding day needs no pause: the game is won the moment it is lost.
-export const decided = g => g.phase === 'result' && g.days.filter(d => !d.ok).length >= TO_WIN;
+// The deciding quest needs no pause: the game is won the moment it is lost.
+export const decided = g => g.phase === 'result' && g.quests.filter(d => !d.ok).length >= TO_WIN;
 
 // Everyone the table is waiting for.
 export function acting(g) {
@@ -154,7 +154,7 @@ export function acting(g) {
     case 'crew': return [leaderId(g)];
     case 'vote': return g.seats.map(s => s.id).filter(id => !(id in g.votes));
     case 'task': return g.crew.filter(id => !(id in g.cards));
-    case 'strike': return g.seats.filter(s => s.role === 'brutus').map(s => s.id);
+    case 'strike': return g.seats.filter(s => s.role === 'assassin').map(s => s.id);
     default: return [];
   }
 }
@@ -164,9 +164,9 @@ export function acting(g) {
 export function view(g, id) {
   const mine = seat(g, id), over = g.phase === 'over', late = over || g.phase === 'strike';
   return {
-    no: g.no, phase: g.phase, leader: leaderId(g), day: g.day, rejects: g.rejects, crew: g.crew,
+    no: g.no, phase: g.phase, leader: leaderId(g), quest: g.quest, rejects: g.rejects, crew: g.crew,
     seats: g.seats.map(s => ({ id: s.id, role: over || (late && sideOf(s.role) === 'plot') ? s.role : null })),
-    acting: acting(g), days: g.days, log: g.log, target: over ? g.target : null, winner: g.winner, why: g.why,
+    acting: acting(g), quests: g.quests, log: g.log, target: over ? g.target : null, winner: g.winner, why: g.why,
     roles: rolesInPlay(g),
     me: mine && { role: mine.role, knows: knows(g, id), vote: g.phase === 'vote' ? g.votes[id] ?? null : null, card: g.phase === 'task' ? g.cards[id] ?? null : null },
   };

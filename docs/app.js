@@ -1,4 +1,4 @@
-import { PLOTTERS, CREWS, MIN_PLAYERS, MAX_PLAYERS, MAX_REJECTS, EXTRA_KEYS, daggersNeeded, fitting, sideOf } from './game.js';
+import { PLOTTERS, CREWS, MIN_PLAYERS, MAX_PLAYERS, MAX_REJECTS, EXTRA_KEYS, failsNeeded, fitting, sideOf } from './game.js';
 import { connect, playersHere, trace, VERSION } from './net.js';
 import { t, fill } from './strings.js';
 import { randomName } from './names.js';
@@ -57,11 +57,12 @@ const SIGNAL = '<path d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.3 16.4a
 const CROSS = '<path d="M6 6l12 12M18 6L6 18"/>';
 const DICE = '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>';
 const HOUSE = '<path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.500M10 20v-5.500h4V20"/>';
-const THUMB = '<path d="M7 11v9H4v-9zM7 11l3.500-7.500c1.700 0 2.800 1 2.800 2.600V9.500h5.200a2 2 0 0 1 2 2.400l-1.200 6.500a2 2 0 0 1-2 1.600H7"/>';
-const EAGLE = '<path d="M2.500 6c4 0 6 1.500 7 4h5c1-2.500 3-4 7-4-.5 5-3 8.500-7.500 9h-4C5.500 14.500 3 11 2.500 6zM12 10V6.500M12 15v5M8.500 20h7"/>';
+// Pieces: vote tokens, quest cards, and the team's shield.
+const CHECK = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+const CUP = '<path d="M7 4h10c0 5-1.500 8-5 8s-5-3-5-8zM12 12v5M8 20.500c.5-2 2-3.500 4-3.500s3.500 1.500 4 3.500zM7 6H4c0 3 1.500 4.500 4 4.500M17 6h3c0 3-1.500 4.500-4 4.500"/>';
+const BROKEN = '<path d="M9 14L4 19M6 12l6 6M10 13l3-4 .5 3 3-2L20 4l-6 2.500M12.500 15.500l2-1"/>';
 const SHIELD = '<path d="M12 3l7.500 2.500V12c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V5.500z"/>';
-const LAUREL = '<path d="M10.500 20.500C5.500 19 3.500 15 4 10.500 4.300 8 5.500 6 7.500 4.500M13.500 20.500c5-1.500 7-5.500 6.500-10-.3-2.500-1.500-4.500-3.500-6M4 11l4 .5M4.800 15.500l3.700-1M20 11l-4 .5M19.200 15.500l-3.700-1"/>';
-const DAGGER = '<path d="M9.500 9h5L12 21.500zM7 9h10M12 9V4M10.500 3h3"/>';
+const STAR = '<path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/>';
 const GEAR = '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>';
 const STOP = '<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx=".5"/>';
 const PEN = '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/>', CROWN = '<path d="M4 18h16M4.5 14.5 3 6.5l5 3.5 4-6 4 6 5-3.5-1.5 8z"/>';
@@ -92,7 +93,7 @@ function themeButton() {
 
 // ---- Profile ---------------------------------------------------------------
 const me = { name: cleanName(store.get('name')), avatar: store.get('avatar') };
-const HUES = ['#2f59d9', '#a8390f', '#0d7a58', '#7a3fa8', '#8a5a00', '#a32f68', '#25707f', '#5d6b1f', '#6a4632', '#4c5670'];
+const HUES = ['#2f59d9', '#a8390f', '#0d7a58', '#7a3fa8', '#8a5a00', '#a32f68', '#25707f', '#5d6b1f', '#6a4632', '#7d3b5c'];
 
 function paintAvatar(node, name, src, seed = 0) {
   const sig = name + '|' + src;
@@ -424,7 +425,7 @@ function home(error) {
     err.hidden = false;
   };
   screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, themeButton()), el('div.homebox.split', {},
-    el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['calpurnia', 'brutus', 'spurinna'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
+    el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['percival', 'assassin', 'merlin'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
     el('.setup', {}, profileFields(draft), err,
     el('.actions', {},
       back,
@@ -463,7 +464,7 @@ function extrasPicker(host, online) {
       // Make room first, so that a choice left over from a larger group never jumps the queue.
       for (const x of state.extras) if (x !== k && !used.includes(x)) net.send({ t: 'extra', key: x, on: false });
       net.send({ t: 'extra', key: k, on: !on });
-    } }, art(k === 'dream' ? 'calpurnia' : k), el('b', {}, names[k]), el('small', {}, info[k]));
+    } }, art(k === 'percival' ? 'percival' : k), el('b', {}, names[k]), el('small', {}, info[k]));
   })));
 }
 
@@ -494,21 +495,21 @@ function lobby() {
 
 // ---- Characters ------------------------------------------------------------
 const roleName = r => t('role')[r][0];
-const dayName = d => t('day')[d];
+const questName = d => t('quest')[d];
 function roleCard(role) {
   return el('.rolecard.' + sideOf(role), {}, art(role), el('b', {}, roleName(role)), el('small', {}, t('side')[sideOf(role)]));
 }
-const cardBack = () => el('.rolecard.back', {}, icon(DAGGER));
+const cardBack = () => el('.rolecard.back', {}, icon(STAR));
 const person = (id, more) => el('.wperson', {}, face(id), el('span.pname', {}, nameOf(id)), more ?? '');
 // Everything this player knows. Shown only when they ask for it, in case others can see the screen.
 function secrets(g) {
   const { role, knows } = g.me, has = r => g.roles.includes(r);
-  const extra = role === 'spurinna' && has('cassius') ? t('hiddenOne') : sideOf(role) === 'plot' && role !== 'casca' && has('casca') ? t('loneOne') : '';
+  const extra = role === 'merlin' && has('mordred') ? t('hiddenOne') : sideOf(role) === 'plot' && role !== 'oberon' && has('oberon') ? t('loneOne') : '';
   return el('.secrets', {}, roleCard(role), el('.told', {}, el('p', {}, t('role')[role][1]),
     knows.length ? el('.known.' + knows[0].as, {}, el('b', {}, t('know')[knows[0].as]), el('.faces', {}, knows.map(k => person(k.id)))) : el('p.muted', {}, t('knowNone')),
     extra && el('p.muted', {}, extra)));
 }
-// Loyal and conspirator characters in this game, without saying who has them.
+// Good and evil characters in this game, without saying who has them.
 function inPlay(g) {
   const count = new Map();
   for (const r of g.roles) count.set(r, (count.get(r) ?? 0) + 1);
@@ -532,7 +533,7 @@ function countdown(ms) {
 }
 
 function buildTable(g) {
-  const T = { no: g.no, step: null, people: [], days: [], sel: null, looked: false, timers: new Set() };
+  const T = { no: g.no, step: null, people: [], quests: [], sel: null, looked: false, timers: new Set() };
   T.after = (ms, fn) => { const id = setTimeout(() => { T.timers.delete(id); if (table === T) fn(); }, ms); T.timers.add(id); };
   T.stop = () => { T.timers.forEach(clearTimeout); clearTimeout(T.asking); };
   const n = g.seats.length, mineAt = g.seats.findIndex(s => s.id === state.you);
@@ -546,8 +547,8 @@ function buildTable(g) {
     T.people.push(P);
   });
   for (let d = 0; d < 5; d++) {
-    const two = daggersNeeded(n, d) > 1, b = el('button.day', { type: 'button', onclick: () => history1(d) }, el('span.medal', {}, art('day' + d)), el('span.need', {}, String(CREWS[n][d]), two && el('span.two', { title: t('twoDaggers') }, icon(DAGGER), icon(DAGGER))));
-    T.days.push(b);
+    const two = failsNeeded(n, d) > 1, b = el('button.quest', { type: 'button', onclick: () => history1(d) }, el('span.medal', {}, art('quest' + d)), el('span.need', {}, String(CREWS[n][d]), two && el('span.two', { title: t('twoFails') }, icon(BROKEN), icon(BROKEN))));
+    T.quests.push(b);
   }
   T.pips = el('.pips', { role: 'img' }, Array.from({ length: MAX_REJECTS }, () => el('i')));
   T.status = el('.status', { role: 'status' });
@@ -557,7 +558,7 @@ function buildTable(g) {
   const others = T.people.filter(P => !P.mine).sort((a, b) => a.order - b.order), self = T.people[mineAt];
   T.view = el('.game', {},
     el('header.top', {}, T.debug = el('span'), tool(BOOK, t('rulesShort'), howTo), tool(GEAR, t('settings'), settings), themeButton()),
-    el('.table', {}, el('.core', {}, el('.track', {}, el('.days', {}, T.days), T.pips), el('.middle', {}, T.status, T.stage, T.extra)),
+    el('.table', {}, el('.core', {}, el('.track', {}, el('.quests', {}, T.quests), T.pips), el('.middle', {}, T.status, T.stage, T.extra)),
       el('.others', { role: 'group', ariaLabel: t('table') }, others.map(P => P.root)), el('.mine', {}, self.root, T.role)));
   screen(T.view);
   return T;
@@ -573,22 +574,22 @@ function tapSeat(id) {
   if (id === state.you) editProfile();
 }
 
-// Who went on a past day, who voted for it, and what came of it.
+// Who went on a past quest, who voted for it, and what came of it.
 function history1(d) {
-  const g = state.game, list = g.log.filter(x => x.day === d), shown = shownDays(g)[d];
+  const g = state.game, list = g.log.filter(x => x.quest === d), shown = shownQuests(g)[d];
   const names = ids => ids.map(nameOf).join(t('sep'));
-  dialog(el('h2', {}, t('dayTitle', { n: d + 1, name: dayName(d) })),
-    el('p.muted', {}, [t('needs', { n: CREWS[g.seats.length][d] }), daggersNeeded(g.seats.length, d) > 1 && t('twoDaggers'), shown && `${t(shown.ok ? 'dayOk' : 'dayBad')}, ${daggerText(shown.daggers).toLowerCase()}`].filter(Boolean).join('. ') + '.'),
+  dialog(el('h2', {}, t('questTitle', { n: d + 1, name: questName(d) })),
+    el('p.muted', {}, [t('needs', { n: CREWS[g.seats.length][d] }), failsNeeded(g.seats.length, d) > 1 && t('twoFails'), shown && `${t(shown.ok ? 'questOk' : 'questBad')}, ${failText(shown.fails)}`].filter(Boolean).join('. ') + '.'),
     list.length ? el('.past', {}, list.map(x => {
       const side = yes => g.seats.map(s => s.id).filter(id => x.votes[id] === yes);
       return el('.proposal' + (x.passed ? '.passed' : ''), {}, el('.phead', {}, el('span', {}, t('history', { name: nameOf(x.leader) })), el('b', {}, t(x.passed ? 'passed' : 'failed'))),
-        el('p', {}, icon(SHIELD), names(x.crew)), side(true).length ? el('p.up', {}, icon(THUMB), names(side(true))) : '', side(false).length ? el('p.down', {}, icon(THUMB), names(side(false))) : '');
+        el('p', {}, icon(SHIELD), names(x.crew)), side(true).length ? el('p.up', {}, icon(CHECK), names(side(true))) : '', side(false).length ? el('p.down', {}, icon(CROSS), names(side(false))) : '');
     })) : el('p', {}, t('noVotes')),
     close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
-const daggerText = n => fill(t('daggers')[Math.min(n, 2)], { n });
-// A day's outcome stays off the track until its cards have turned over.
-const shownDays = g => (g.phase === 'result' ? g.days.slice(0, -1) : g.days);
+const failText = n => fill(t('fails')[Math.min(n, 2)], { n });
+// A quest's outcome stays off the track until its cards have turned over.
+const shownQuests = g => (g.phase === 'result' ? g.quests.slice(0, -1) : g.quests);
 
 const choiceCard = (cls, path, label, on, onclick, off, tip) => {
   const b = el('button.choicecard.' + cls + (on ? '.chosen' : ''), { type: 'button', disabled: !!off, title: tip, ariaPressed: String(on), onclick }, icon(path), el('b', {}, label));
@@ -599,7 +600,7 @@ const namesOf = ids => ids.map(nameOf).join(t('sep'));
 
 // The middle of the table for each step: a headline, a line below it, cards and buttons.
 function middle(T, g, missing) {
-  const you = state.you, mine = g.acting.includes(you), size = CREWS[g.seats.length][g.day], leader = nameOf(g.leader);
+  const you = state.you, mine = g.acting.includes(you), size = CREWS[g.seats.length][g.quest], leader = nameOf(g.leader);
   if (missing.length) return { head: t('waiting', { names: namesOf(missing) }) };
   switch (g.phase) {
     case 'roles':
@@ -607,30 +608,30 @@ function middle(T, g, missing) {
       return { head: t('yourRole'), stage: [secrets(g), inPlay(g)], extra: mine ? [button(t('ready'), () => act({ t: 'ready' }), '.primary')] : [el('small.muted', {}, t('waitReady', { names: namesOf(g.acting) }))] };
     case 'crew':
       return mine ? { head: t('pickCrew', { n: size }), small: t('pickCrewSmall'), extra: [button(t('send'), () => act({ t: 'propose' }), '.primary', g.crew.length !== size)] }
-        : { head: t('theyPick', { name: leader, n: size }), small: t('dayTitle', { n: g.day + 1, name: dayName(g.day) }) };
+        : { head: t('theyPick', { name: leader, n: size }), small: t('questTitle', { n: g.quest + 1, name: questName(g.quest) }) };
     case 'vote': {
       const cast = yes => () => act({ t: 'vote', yes }), last = g.rejects === MAX_REJECTS - 1;
       return { head: t('voteOn', { n: size }), small: last ? t('lastChance') : t('voteSmall'), warn: last, stage: [el('.cards' + (g.me.vote === null ? '' : '.picked'), {},
-        choiceCard('yes', THUMB, t('approve'), g.me.vote === true, cast(true)), choiceCard('no.flipped', THUMB, t('reject'), g.me.vote === false, cast(false)))] };
+        choiceCard('yes.token', CHECK, t('approve'), g.me.vote === true, cast(true)), choiceCard('no.token', CROSS, t('reject'), g.me.vote === false, cast(false)))] };
     }
     case 'votes': {
       const x = g.log.at(-1), up = Object.values(x.votes).filter(Boolean).length;
-      return { stage: [el('.panel' + (x.passed ? '.good' : '.bad'), {}, el('h2', {}, t(x.passed ? 'passed' : 'failed')), el('.score', {}, el('span.up', {}, icon(THUMB), String(up)), el('span.down', {}, icon(THUMB), String(g.seats.length - up))), countdown(VOTES_MS))] };
+      return { stage: [el('.panel' + (x.passed ? '.good' : '.bad'), {}, el('h2', {}, t(x.passed ? 'passed' : 'failed')), el('.score', {}, el('span.up', {}, icon(CHECK), String(up)), el('span.down', {}, icon(CROSS), String(g.seats.length - up))), countdown(VOTES_MS))] };
     }
     case 'task': {
       if (!g.crew.includes(you)) return { head: t('theyPlay'), small: t('cards', { n: g.crew.length - g.acting.length, all: g.crew.length }) };
-      const loyal = sideOf(g.me.role) === 'loyal', use = dagger => () => act({ t: 'play', dagger });
+      const loyal = sideOf(g.me.role) === 'loyal', use = fail => () => act({ t: 'play', fail });
       return { head: t('playCard'), small: t(loyal ? 'loyalOnly' : 'plotMay'), stage: [el('.cards' + (g.me.card === null ? '' : '.picked'), {},
-        choiceCard('yes', LAUREL, t('serve'), g.me.card === false, use(false)), choiceCard('no', DAGGER, t('betray'), g.me.card === true, use(true), loyal))] };
+        choiceCard('yes', CUP, t('success'), g.me.card === false, use(false)), choiceCard('no', BROKEN, t('fail'), g.me.card === true, use(true), loyal))] };
     }
     case 'result': {
-      const d = g.days.at(-1), all = d.crew.length, step = CARD_MS + GAP_MS;
+      const d = g.quests.at(-1), all = d.crew.length, step = CARD_MS + GAP_MS;
       const cards = Array.from({ length: all }, (_, i) => {
-        const bad = i >= all - d.daggers, c = el('.turner', {}, el('.side.behind', {}, icon(DAGGER)), el('.side.front.' + (bad ? 'no' : 'yes'), {}, icon(bad ? DAGGER : LAUREL)));
+        const bad = i >= all - d.fails, c = el('.turner', {}, el('.side.behind', {}, icon(STAR)), el('.side.front.' + (bad ? 'no' : 'yes'), {}, icon(bad ? BROKEN : CUP)));
         c.style.setProperty('--at', 300 + i * step + 'ms');
         return c;
       });
-      const text = el('.outcome', {}, el('h2', {}, t(d.ok ? 'dayOk' : 'dayBad')), el('p.muted', {}, daggerText(d.daggers)));
+      const text = el('.outcome', {}, el('h2', {}, t(d.ok ? 'questOk' : 'questBad')), el('p.muted', {}, failText(d.fails)));
       text.style.setProperty('--at', 300 + all * step + 'ms');
       return { stage: [el('.panel' + (d.ok ? '.good' : '.bad'), {}, el('.turners', {}, cards), text, countdown(resultMs(g)))] };
     }
@@ -675,7 +676,7 @@ function drawTable() {
   T.debug.replaceChildren(debugTools() ?? '');
   T.view.classList.toggle('dealing', g.phase === 'roles');
 
-  const size = CREWS[g.seats.length][g.day], votes = g.phase === 'votes' ? g.log.at(-1).votes : null;
+  const size = CREWS[g.seats.length][g.quest], votes = g.phase === 'votes' ? g.log.at(-1).votes : null;
   for (const P of T.people) {
     const { role } = g.seats[P.i], gone = missing.includes(P.id), going = g.crew.includes(P.id) && !over && g.phase !== 'strike', leads = g.leader === P.id && !['roles', 'strike', 'over'].includes(g.phase);
     paintAvatar(P.avatar, nameOf(P.id), avatars[P.id], seedOf(P.id));
@@ -687,7 +688,7 @@ function drawTable() {
     P.root.classList.toggle('pick', T.picking === 'crew' ? going || g.crew.length < size : T.picking === 'strike' && !role);
     P.root.classList.toggle('plot', !!role && sideOf(role) === 'plot');
     P.root.classList.toggle('loyal', !!role && sideOf(role) === 'loyal');
-    const marks = [leads && ['lead', EAGLE, t('consul')], going && ['go', SHIELD, t('going')], votes && [votes[P.id] ? 'up' : 'down', THUMB, t(votes[P.id] ? 'votedYes' : 'votedNo')]].filter(Boolean);
+    const marks = [leads && ['lead', CROWN, t('leader')], going && ['go', SHIELD, t('going')], votes && [votes[P.id] ? 'up' : 'down', votes[P.id] ? CHECK : CROSS, t(votes[P.id] ? 'votedYes' : 'votedNo')]].filter(Boolean);
     const sig = marks.map(m => m[0]).join();
     if (P.badge.sig !== sig) {
       P.badge.sig = sig;
@@ -696,13 +697,13 @@ function drawTable() {
     P.note.textContent = role ? roleName(role) : '';
     P.root.ariaLabel = [nameOf(P.id), ...marks.map(m => m[2]), P.note.textContent].filter(Boolean).join(t('sep'));
   }
-  const days = shownDays(g);
-  T.days.forEach((b, d) => {
-    const x = days[d], now = !over && g.phase !== 'strike' && g.day === d;
+  const quests = shownQuests(g);
+  T.quests.forEach((b, d) => {
+    const x = quests[d], now = !over && g.phase !== 'strike' && g.quest === d;
     b.classList.toggle('ok', !!x?.ok);
     b.classList.toggle('lost', !!x && !x.ok);
     b.classList.toggle('now', now);
-    b.title = b.ariaLabel = t('dayTitle', { n: d + 1, name: dayName(d) }) + (x ? `. ${t(x.ok ? 'dayOk' : 'dayBad')}, ${daggerText(x.daggers).toLowerCase()}` : '');
+    b.title = b.ariaLabel = t('questTitle', { n: d + 1, name: questName(d) }) + (x ? `. ${t(x.ok ? 'questOk' : 'questBad')}, ${failText(x.fails)}` : '');
   });
   [...T.pips.children].forEach((p, i) => p.classList.toggle('on', i < g.rejects));
   T.pips.ariaLabel = T.pips.title = t('rejects', { n: g.rejects });
@@ -730,7 +731,7 @@ function drawResult(T, g, over) {
   const team = side => g.seats.filter(s => sideOf(s.role) === side), lost = g.winner === 'loyal' ? 'plot' : 'loyal';
   const one = s => person(s.id, el('small.' + sideOf(s.role), {}, roleName(s.role)));
   T.result = el('.veil' + (seen ? '.seen' : ''), { hidden: !!T.hide }, el('.result.' + g.winner, { role: 'dialog', ariaLabel: t('result') },
-    el('div', {}, el('.trophy', {}, icon(g.winner === 'loyal' ? LAUREL : DAGGER)), el('h2', {}, t(g.winner === 'loyal' ? 'winLoyal' : 'winPlot')), el('p.muted', {}, whyText(g))),
+    el('div', {}, el('.trophy', {}, icon(g.winner === 'loyal' ? CUP : BROKEN)), el('h2', {}, t(g.winner === 'loyal' ? 'winLoyal' : 'winPlot')), el('p.muted', {}, whyText(g))),
     el('.won', {}, team(g.winner).map(one)),
     el('.losers', {}, team(lost).map(one)),
     host ? el('.row', {}, el('button.btn.primary', { disabled: !enough, onclick: () => net.send({ t: 'start' }) }, t('again')), el('button.btn', { onclick: () => net.send({ t: 'lobby' }) }, t('backToRoom')))

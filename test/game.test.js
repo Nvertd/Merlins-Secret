@@ -10,7 +10,7 @@ import { stamped } from '../stamp.js';
 
 const below = n => Math.floor(Math.random() * n);
 const ids = n => Array.from({ length: n }, (_, i) => 'p' + (i + 1));
-const all = ['dream', 'cassius', 'casca'];
+const all = ['percival', 'mordred', 'oberon'];
 // A game with known roles, in seat order.
 function fixed(roles, start = 0) {
   const g = G.newGame(ids(roles.length), start, 1, [], below);
@@ -18,13 +18,13 @@ function fixed(roles, start = 0) {
   g.phase = 'crew';
   return g;
 }
-const five = ['spurinna', 'calpurnia', 'citizen', 'brutus', 'decimus'];
+const five = ['merlin', 'percival', 'knight', 'assassin', 'morgana'];
 function propose(g, crew) { const l = G.leaderId(g); crew.forEach(id => assert.ok(G.choose(g, l, id))); assert.ok(G.propose(g, l)); }
-function day(g, crew, daggers = []) {
+function quest(g, crew, fails = []) {
   propose(g, crew);
   g.seats.forEach(s => G.vote(g, s.id, true));
   G.afterVotes(g);
-  crew.forEach(id => assert.ok(G.play(g, id, daggers.includes(id))));
+  crew.forEach(id => assert.ok(G.play(g, id, fails.includes(id))));
 }
 
 test('sides and group sizes follow the published numbers', () => {
@@ -33,20 +33,20 @@ test('sides and group sizes follow the published numbers', () => {
     const roles = G.rolesFor(n, all.filter((_, i) => m >> i & 1));
     assert.equal(roles.length, n);
     assert.equal(roles.filter(r => G.sideOf(r) === 'plot').length, G.PLOTTERS[n]);
-    assert.ok(roles.includes('spurinna') && roles.includes('brutus'));
-    assert.equal(roles.includes('calpurnia'), roles.includes('decimus'));
+    assert.ok(roles.includes('merlin') && roles.includes('assassin'));
+    assert.equal(roles.includes('percival'), roles.includes('morgana'));
   }
-  assert.equal(G.daggersNeeded(6, 3), 1);
-  assert.equal(G.daggersNeeded(7, 3), 2);
-  assert.equal(G.daggersNeeded(7, 4), 1);
+  assert.equal(G.failsNeeded(6, 3), 1);
+  assert.equal(G.failsNeeded(7, 3), 2);
+  assert.equal(G.failsNeeded(7, 4), 1);
 });
 
 test('each character knows exactly what they should', () => {
-  const g = fixed(['spurinna', 'calpurnia', 'citizen', 'citizen', 'citizen', 'citizen', 'brutus', 'decimus', 'cassius', 'casca']);
+  const g = fixed(['merlin', 'percival', 'knight', 'knight', 'knight', 'knight', 'assassin', 'morgana', 'mordred', 'oberon']);
   const k = id => G.knows(g, id).map(x => x.id);
   assert.deepEqual(k('p1'), ['p7', 'p8', 'p10']);
   assert.deepEqual(k('p2'), ['p1', 'p8']);
-  assert.ok(G.knows(g, 'p2').every(x => x.as === 'dream'));
+  assert.ok(G.knows(g, 'p2').every(x => x.as === 'percival'));
   assert.deepEqual(k('p3'), []);
   assert.deepEqual(k('p7'), ['p8', 'p9']);
   assert.deepEqual(k('p9'), ['p7', 'p8']);
@@ -54,7 +54,7 @@ test('each character knows exactly what they should', () => {
 });
 
 test('ties fail, five rejections lose, the lead moves on', () => {
-  const g = fixed(['spurinna', 'citizen', 'citizen', 'citizen', 'brutus', 'plotter'], 4);
+  const g = fixed(['merlin', 'knight', 'knight', 'knight', 'assassin', 'traitor'], 4);
   for (let r = 0; r < 5; r++) {
     assert.equal(G.leaderId(g), g.seats[(4 + r) % 6].id);
     propose(g, ['p1', 'p2']);
@@ -65,7 +65,7 @@ test('ties fail, five rejections lose, the lead moves on', () => {
   assert.deepEqual([g.phase, g.winner, g.why], ['over', 'plot', 'rejects']);
 });
 
-test('only the consul picks, only in full, and votes can change until the last', () => {
+test('only the leader picks, only in full, and votes can change until the last', () => {
   const g = fixed(five);
   assert.equal(G.choose(g, 'p2', 'p1'), false);
   G.choose(g, 'p1', 'p1');
@@ -87,20 +87,20 @@ test('the loyal cannot betray, and nobody outside the group can play', () => {
   assert.equal(G.play(g, 'p2', false), false);
   G.play(g, 'p1', false);
   G.play(g, 'p4', true);
-  assert.equal(g.days[0].ok, false);
+  assert.equal(g.quests[0].ok, false);
   assert.deepEqual(g.cards, {});
 });
 
-test('three ruined days win for the conspirators', () => {
+test('three failed quests win for the traitors', () => {
   const g = fixed(five);
-  for (const c of [['p1', 'p4'], ['p1', 'p2', 'p4'], ['p1', 'p4']]) { day(g, c, ['p4']); G.afterResult(g); }
-  assert.deepEqual([g.phase, g.winner, g.why], ['over', 'plot', 'days']);
+  for (const c of [['p1', 'p4'], ['p1', 'p2', 'p4'], ['p1', 'p4']]) { quest(g, c, ['p4']); G.afterResult(g); }
+  assert.deepEqual([g.phase, g.winner, g.why], ['over', 'plot', 'quests']);
 });
 
-test('three saved days lead to the strike, which decides the game', () => {
+test('three successful quests lead to the strike, which decides the game', () => {
   for (const [who, winner] of [['p1', 'plot'], ['p2', 'loyal']]) {
     const g = fixed(five);
-    for (const c of [['p1', 'p2'], ['p1', 'p2', 'p3'], ['p1', 'p2']]) { day(g, c); G.afterResult(g); }
+    for (const c of [['p1', 'p2'], ['p1', 'p2', 'p3'], ['p1', 'p2']]) { quest(g, c); G.afterResult(g); }
     assert.equal(g.phase, 'strike');
     assert.equal(G.strike(g, 'p5', who), false);
     assert.equal(G.strike(g, 'p4', 'p5'), false);
@@ -109,12 +109,12 @@ test('three saved days lead to the strike, which decides the game', () => {
   }
 });
 
-test('day four needs two daggers with seven players', () => {
-  for (const [daggers, ok] of [[['p6'], true], [['p6', 'p7'], false]]) {
-    const g = fixed(['spurinna', 'citizen', 'citizen', 'citizen', 'plotter', 'brutus', 'plotter']);
-    g.day = 3;
-    day(g, ['p1', 'p2', 'p6', 'p7'], daggers);
-    assert.equal(g.days[0].ok, ok);
+test('the fourth quest needs two fails with seven players', () => {
+  for (const [fails, ok] of [[['p6'], true], [['p6', 'p7'], false]]) {
+    const g = fixed(['merlin', 'knight', 'knight', 'knight', 'traitor', 'assassin', 'traitor']);
+    g.quest = 3;
+    quest(g, ['p1', 'p2', 'p6', 'p7'], fails);
+    assert.equal(g.quests[0].ok, ok);
   }
 });
 
@@ -136,7 +136,7 @@ function checkSecrets(T, n) {
   const g = T.room.game;
   for (let i = 1; i <= n; i++) {
     const { game: v } = T.last(i), me = g.seats[i - 1];
-    assert.deepEqual(Object.keys(v).sort(), ['acting', 'crew', 'day', 'days', 'leader', 'log', 'me', 'no', 'phase', 'rejects', 'roles', 'seats', 'target', 'why', 'winner']);
+    assert.deepEqual(Object.keys(v).sort(), ['acting', 'crew', 'leader', 'log', 'me', 'no', 'phase', 'quest', 'quests', 'rejects', 'roles', 'seats', 'target', 'why', 'winner']);
     assert.equal(v.me.role, me.role);
     assert.deepEqual(v.me.knows, G.knows(g, me.id));
     for (const s of v.seats) {
@@ -146,7 +146,7 @@ function checkSecrets(T, n) {
       else assert.equal(s.role, null);
     }
     if (g.phase === 'vote') assert.equal(v.me.vote, g.votes[me.id] ?? null);
-    for (const d of v.days) assert.deepEqual(Object.keys(d).sort(), ['crew', 'daggers', 'ok']);
+    for (const d of v.quests) assert.deepEqual(Object.keys(d).sort(), ['crew', 'fails', 'ok']);
   }
 }
 
@@ -162,17 +162,17 @@ test('random full games at every size finish, and never leak a secret', () => {
       if (g.phase === 'roles') T.say(i, { t: 'ready' });
       else if (g.phase === 'crew') { if (g.crew.length < G.crewSize(g)) T.say(i, { t: 'choose', id: ids(n).filter(x => !g.crew.includes(x))[below(n - g.crew.length)] }); else T.say(i, { t: 'propose' }); }
       else if (g.phase === 'vote') T.say(i, { t: 'vote', yes: Math.random() < .65 });
-      else if (g.phase === 'task') T.say(i, { t: 'play', dagger: G.sideOf(g.seats[i - 1].role) === 'plot' && Math.random() < .5 });
+      else if (g.phase === 'task') T.say(i, { t: 'play', fail: G.sideOf(g.seats[i - 1].role) === 'plot' && Math.random() < .5 });
       else if (g.phase === 'strike') { const l = g.seats.filter(s => G.sideOf(s.role) === 'loyal'); T.say(i, { t: 'strike', id: l[below(l.length)].id }); }
       else T.tick();
     }
     checkSecrets(T, n);
     ends[g.why] = (ends[g.why] ?? 0) + 1;
     // Logs can become public in the middle of a game.
-    const log = T.room.lines.join('\n');
-    assert.doesNotMatch(log, /spurinna|calpurnia|citizen|brutus|decimus|plotter|true|false|Name\d/);
+    const log = T.room.lines.filter(l => !l.includes(' start ')).join('\n'); // the start line lists the host's public choice of extras
+    assert.doesNotMatch(log, /merlin|percival|knight|assassin|morgana|mordred|oberon|traitor|true|false|Name\d/);
   }
-  assert.deepEqual(Object.keys(ends).sort(), ['days', 'missed', 'rejects', 'struck']);
+  assert.deepEqual(Object.keys(ends).sort(), ['missed', 'quests', 'rejects', 'struck']);
 });
 
 test('play pauses while someone is away, and they come back to their own seat', () => {
@@ -238,7 +238,7 @@ test('four cannot start, ten can, and an eleventh replaces whoever left first', 
 
 test('texts, drawings, names and the build tag are complete', () => {
   for (const r of Object.keys(G.ROLES)) { assert.ok(STRINGS.en.role[r]); assert.match(artSvg(r), /<path/); assert.doesNotMatch(artSvg(r), /NaN|undefined/); }
-  for (let d = 0; d < 5; d++) { assert.ok(STRINGS.en.day[d]); assert.ok(artSvg('day' + d)); }
+  for (let d = 0; d < 5; d++) { assert.ok(STRINGS.en.quest[d]); assert.ok(artSvg('quest' + d)); }
   for (const a of FIRST) for (const b of SECOND) assert.match(a + b, new RegExp(`^[A-Za-z0-9]{1,${NAME_MAX}}$`));
   const app = readFileSync(new URL('../docs/app.js', import.meta.url), 'utf8');
   for (const [, k] of app.matchAll(/\bt\('(\w+)'/g)) if (!k.endsWith('_')) assert.ok(k in STRINGS.en, 'missing text ' + k);

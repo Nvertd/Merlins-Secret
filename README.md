@@ -1,14 +1,14 @@
 # Daggers of Rome
 
-An online hidden-role game for 5 to 10 friends, made by Nvertd with Claude. It is five days to the Ides of
-March. The loyal try to save three days, the conspirators try to ruin three, and nobody is sure who is who.
+An online hidden-role game for 5 to 10 friends, made by Nvertd with Claude. Camelot sends
+out five quests. The loyal need three to succeed, the traitors need three to fail, and nobody is sure who is who.
 
 Play: https://nvertd.github.io/Daggers-of-Rome/
 
 ## Credit
 
 Inspired by **The Resistance: Avalon**, designed by **Don Eskridge**. Daggers of Rome is an unofficial,
-independent game with its own name, setting, characters, artwork, wording and code. It is not affiliated
+independent game with its own name, artwork, wording and code. Its characters come from Arthurian legend. It is not affiliated
 with or endorsed by the makers of Avalon. If you enjoy it, please buy the original.
 
 ## How it is built
