@@ -1,13 +1,13 @@
-# Daggers of Rome
+# Merlin’s Secret
 
 An online hidden-role game for 5 to 10 friends, made by Nvertd with Claude. Camelot sends
 out five quests. The loyal need three to succeed, the traitors need three to fail, and nobody is sure who is who.
 
-Play: https://nvertd.github.io/Daggers-of-Rome/
+Play: https://nvertd.github.io/Merlins-Secret/
 
 ## Credit
 
-Inspired by **The Resistance: Avalon**, designed by **Don Eskridge**. Daggers of Rome is an unofficial,
+Inspired by **The Resistance: Avalon**, designed by **Don Eskridge**. Merlin’s Secret is an unofficial,
 independent game with its own name, artwork, wording and code. Its characters come from Arthurian legend. It is not affiliated
 with or endorsed by the makers of Avalon. If you enjoy it, please buy the original.
 

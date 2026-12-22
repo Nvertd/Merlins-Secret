@@ -10,8 +10,8 @@ import qrcode from './vendor/qrcode.js';
 const BUILD = document.querySelector('meta[name=build]')?.content || 'unknown'; // changes with every update
 const $app = document.getElementById('app');
 const store = {
-  get(k) { try { return localStorage.getItem('daggers-of-rome:' + k) ?? ''; } catch { return ''; } },
-  set(k, v) { try { localStorage.setItem('daggers-of-rome:' + k, v); } catch {} },
+  get(k) { try { return localStorage.getItem('merlins-secret:' + k) ?? ''; } catch { return ''; } },
+  set(k, v) { try { localStorage.setItem('merlins-secret:' + k, v); } catch {} },
 };
 
 // el('button.btn', { onclick }, child, ...) builds DOM. Text is never parsed as HTML.
@@ -185,15 +185,15 @@ async function myKey() {
   const claim = slot => { mySlot = slot; return make(slot); };
   if (!navigator.locks) return claim(0);
   let hint = '';
-  try { hint = sessionStorage.getItem('daggers-of-rome:slot'); } catch {}
+  try { hint = sessionStorage.getItem('merlins-secret:slot'); } catch {}
   for (const slot of [...new Set([hint || 0, 0, 1, 2, 3, 4, 5, 6, 7].map(Number))]) {
     const got = await new Promise(done => {
-      navigator.locks.request('daggers-of-rome-slot-' + slot, { ifAvailable: true }, lock => {
+      navigator.locks.request('merlins-secret-slot-' + slot, { ifAvailable: true }, lock => {
         done(!!lock);
         if (lock) return new Promise(() => {}); // held until this tab closes
       });
     });
-    if (got) { try { sessionStorage.setItem('daggers-of-rome:slot', slot); } catch {} return claim(slot); }
+    if (got) { try { sessionStorage.setItem('merlins-secret:slot', slot); } catch {} return claim(slot); }
   }
   return crypto.randomUUID();
 }
@@ -217,7 +217,7 @@ async function enter(room, create, debug) {
 // ---- Connection status and report ------------------------------------------
 const inApp = () => (navigator.userAgent.match(/\b(Line|FBAN|FBAV|Instagram|MicroMessenger|Discord|Telegram)\b/i) ?? [])[1] ?? (/; wv\)/.test(navigator.userAgent) ? 'app webview' : 'none');
 const reportText = () => [
-  `Daggers of Rome connection report`,
+  `Merlin’s Secret connection report`,
   `version ${VERSION}, build ${BUILD}, ${new Date().toISOString()}`,
   `room ${code}, ${state ? 'joined' : 'not joined, reached step ' + trace.stage + ' of 2'}, attempts ${trace.tries}`,
   `online ${navigator.onLine}, network ${navigator.connection?.type ?? navigator.connection?.effectiveType ?? 'unknown'}, in-app browser ${inApp()}`,
@@ -359,7 +359,7 @@ function debugSetting() {
 }
 function showLog(lines) {
   const file = `${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}-${code}.txt`;
-  const text = [`Daggers of Rome debug log`, `room ${code}, saved ${new Date().toISOString()}`, '', ...lines, '', 'connections', ...trace.lines, ''].join('\n');
+  const text = [`Merlin’s Secret debug log`, `room ${code}, saved ${new Date().toISOString()}`, '', ...lines, '', 'connections', ...trace.lines, ''].join('\n');
   const base = `https://github.com/${REPORT_REPO}`;
   const direct = `${base}/new/${LOG_BRANCH}?filename=${encodeURIComponent('logs/' + file)}&value=${encodeURIComponent(text)}`;
   const fits = direct.length < 7500; // GitHub refuses longer addresses

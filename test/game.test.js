@@ -161,7 +161,7 @@ test('random full games at every size finish, and never leak a secret', () => {
       const acting = G.acting(g), who = acting.length && acting[below(acting.length)], i = Number(who && who.slice(1));
       if (g.phase === 'roles') T.say(i, { t: 'ready' });
       else if (g.phase === 'crew') { if (g.crew.length < G.crewSize(g)) T.say(i, { t: 'choose', id: ids(n).filter(x => !g.crew.includes(x))[below(n - g.crew.length)] }); else T.say(i, { t: 'propose' }); }
-      else if (g.phase === 'vote') T.say(i, { t: 'vote', yes: Math.random() < .65 });
+      else if (g.phase === 'vote') T.say(i, { t: 'vote', yes: Math.random() < (r % 3 ? .65 : .3) });
       else if (g.phase === 'task') T.say(i, { t: 'play', fail: G.sideOf(g.seats[i - 1].role) === 'plot' && Math.random() < .5 });
       else if (g.phase === 'strike') { const l = g.seats.filter(s => G.sideOf(s.role) === 'loyal'); T.say(i, { t: 'strike', id: l[below(l.length)].id }); }
       else T.tick();

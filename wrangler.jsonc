@@ -1,5 +1,5 @@
 {
-  "name": "daggers-of-rome",
+  "name": "merlins-secret",
   "main": "worker/index.js",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
