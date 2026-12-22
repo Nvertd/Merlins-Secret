@@ -1,0 +1,15 @@
+{
+  "name": "daggers-of-rome",
+  "version": "1.0.0",
+  "description": "Online hidden-role game for 5 to 10 friends",
+  "scripts": {
+    "test": "node --test",
+    "stamp": "node stamp.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "type": "module"
+}
