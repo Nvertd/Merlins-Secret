@@ -1,6 +1,7 @@
 // The referee: one Room per game code, run by the Cloudflare Durable Object.
 import * as G from './game.js';
 import { randomName } from './names.js';
+import { DebugLog } from './debuglog.js';
 
 const { MIN_PLAYERS, MAX_PLAYERS, EXTRA_KEYS } = G;
 // How long each step stays on screen. Cards of a finished task turn over one by one.
@@ -36,22 +37,30 @@ export class Room {
     this.pick = data?.pick ?? null; // player id the host chose to go first, or null for random
     this.extras = data?.extras ?? ['percival']; // characters the host added
     this.debug = data?.debug ?? false;
-    this.lines = data?.lines ?? [];
-    this.began = data?.began ?? Date.now();
+    this.logs = new DebugLog(() => this.summary(), data?.logs);
     this.steps = data?.steps ?? 1;
     this.schedule(); // carry on with a step that a restart interrupted
   }
 
   toJSON() {
-    const { players, owner, game, nextId, nextNo, first, pick, extras, debug, lines, began, step: steps } = this;
-    return { players, owner, game, nextId, nextNo, first, pick, extras, debug, lines, began, steps };
+    const { players, owner, game, nextId, nextNo, first, pick, extras, debug, step: steps } = this;
+    return { players, owner, game, nextId, nextNo, first, pick, extras, debug, steps, logs: this.logs.toJSON() };
   }
 
-  // Debug mode only. Players appear as p1, p2... and never by name.
+  // Debug mode only. Players appear as p1, p2... and never by name. The host can read the log while
+  // the game is on, so votes, cards and roles stay out of it.
   log(text) {
-    if (!this.debug) return;
-    this.lines.push(`${((Date.now() - this.began) / 1000).toFixed(1)} ${text}`);
-    if (this.lines.length > 500) this.lines.shift();
+    if (this.debug) this.logs.add(text);
+  }
+  // The first line of every log entry.
+  summary() {
+    const who = this.players.map(p => p.id + (p.online ? '' : ' offline')).join(', ');
+    return `here: ${who}; ${this.game ? `game ${this.where()} leader=${G.leaderId(this.game)}` : 'no game'}`;
+  }
+  // How far the game is, as everyone at the table can see.
+  where() {
+    const g = this.game;
+    return `${g.phase} quest=${g.quest + 1} rejects=${g.rejects} won=${g.quests.map(d => (d.ok ? 'L' : 'D')).join('')}`;
   }
 
   // Returns an error code, or null when the player is in.
@@ -67,7 +76,7 @@ export class Room {
         this.players = this.players.filter(x => x !== away);
         this.log(away.id + ' replaced');
       }
-      p = { key, id: 'p' + this.nextId++ };
+      p = { key, id: 'p' + this.nextId++, online: true };
       if (msg.create) {
         this.owner = key;
         this.debug = msg.debug === true;
@@ -99,6 +108,15 @@ export class Room {
     this.push();
   }
 
+  // Left on purpose, which ends the log entry. Losing the connection or reloading doesn't.
+  left(p) {
+    p.online = false;
+    p.leftAt = Date.now();
+    this.log(p.id + ' left');
+    this.logs.end();
+    if (this.paused) this.schedule(); // stops the clock
+  }
+
   // The owner while they are here. Otherwise whoever has been in the room longest:
   // players are kept in the order they joined.
   get host() {
@@ -123,10 +141,10 @@ export class Room {
       case 'strike': {
         // no and step make sure that a late or repeated tap cannot act on a newer moment.
         if (!g || this.paused || msg.no !== g.no || msg.step !== this.step) return;
-        const phase = g.phase;
+        // Changing a vote or a card can give a player away, so only the first one is logged.
+        const phase = g.phase, again = (phase === 'vote' && p.id in g.votes) || (phase === 'task' && p.id in g.cards);
         if (!this.act(g, p.id, msg)) return;
-        // A log can be read while the game is on, so votes, cards and roles stay out of it.
-        this.log(`${p.id} ${msg.t}${msg.t === 'choose' ? ' ' + msg.id : ''}${phase === g.phase ? '' : ` -> ${g.phase} quest=${g.quest + 1} rejects=${g.rejects} won=${g.quests.map(d => (d.ok ? 'L' : 'D')).join('')}`}`);
+        if (!again || phase !== g.phase) this.log(`${p.id} ${msg.t}${msg.t === 'choose' ? ' ' + msg.id : ''}${phase === g.phase ? '' : ' -> ' + this.where()}`);
         // Many players act in the same step, so it only moves on with the phase.
         if (phase !== g.phase) this.moved();
         break;
@@ -160,6 +178,7 @@ export class Room {
       case 'lobby':
         if (!isHost || !g) return;
         this.log(g.phase === 'over' ? 'back to room' : 'game ended by host');
+        if (g.phase !== 'over') this.logs.end(); // a finished game has already ended its entry
         this.game = null;
         this.moved();
         for (const x of this.players) if (x !== p && x.online) this.send(x.key, { t: 'notice', code: g.phase === 'over' ? 'back' : 'ended', name: p.name });
@@ -171,13 +190,17 @@ export class Room {
         if (who.key === this.owner) this.owner = p.key; // removed for good, so the room changes hands
         this.send(who.key, { t: 'error', code: 'removed' });
         this.log('removed ' + who.id);
+        if (who.online) this.logs.end();
         break;
       }
+      case 'leave':
+        this.left(p);
+        break;
       case 'note': // device details and errors reported by a player's browser
         if (typeof msg.text === 'string') this.log(`${p.id} ${msg.text.replace(/\s+/g, ' ').slice(0, 180)}`);
         return;
       case 'log':
-        if (isHost && this.debug) this.send(key, { t: 'log', lines: this.lines });
+        if (isHost && this.debug) this.send(key, { t: 'log', entries: this.logs.entries });
         return;
       default:
         return;
@@ -200,6 +223,10 @@ export class Room {
   get step() { return this.steps ??= 1; }
   moved() {
     this.steps = this.step + 1;
+    if (this.game?.phase === 'over') {
+      this.log(`over winner=${this.game.winner} why=${this.game.why}`);
+      this.logs.end();
+    }
     this.schedule();
   }
   // Steps that play by themselves: the votes, then how the task went.
@@ -213,6 +240,7 @@ export class Room {
     this.cancel = this.later(() => {
       this.cancel = null;
       go(g);
+      this.log('-> ' + this.where());
       this.moved();
       this.push();
     }, ms);

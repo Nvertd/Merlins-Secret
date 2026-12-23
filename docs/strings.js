@@ -22,7 +22,8 @@ export const STRINGS = {
     },
     debug: 'Debug mode', debugWhat: 'What debug mode does', debugOn: 'Debug', getLog: 'Debug log',
     debugInfo: 'Records steps, connections, errors and each player\u2019s browser, without names, characters or votes. Nothing is sent until the host saves the log to GitHub, where it is public.',
-    logIntro: 'Everything recorded in this room so far. It will be public once saved.', logSave: 'Save to GitHub', logDownload: 'Download', logUpload: 'Open GitHub upload',
+    logIntro: 'One entry per game, without names, characters, votes or quest cards. It will be public once saved.',
+    logAll: 'All', logLatest: 'Latest: {name}', logSave: 'Save to GitHub', logDownload: 'Download', logUpload: 'Open GitHub upload',
     logLong: 'This log is too long to hand over directly. Download it, then drop the file on the GitHub upload page.',
 
     role: {

@@ -23,6 +23,7 @@ Durable Object per room deals the characters and checks every move.
 | `docs/net.js` | Connection to the server |
 | `docs/app.js`, `docs/style.css`, `docs/art.js` | Interface and drawings |
 | `docs/addressbar.js` | Keeps the address bar hidden while playing on an iPhone |
+| `docs/debuglog.js` | Debug mode's log entries and the files made from them |
 | `docs/strings.js` | All text |
 | `worker/index.js` | Cloudflare wrapper around `room.js` |
 
@@ -32,4 +33,6 @@ Durable Object per room deals the characters and checks every move.
     npm run stamp    # after every change in docs/, sets the build tag
 
 **Debug mode** (a switch when creating a room) records steps, connections and errors, without names,
-characters, votes or cards. The host can save the log to `logs/` on the `debug-logs` branch.
+characters, votes or cards. The log is split into entries, named by the time they began: a new one begins
+after a game ends or a player leaves the room. The host can open it in the room, at the table or on the
+end screen, pick entries, and download them or save them to `logs/` on the `debug-logs` branch.

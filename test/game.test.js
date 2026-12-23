@@ -169,10 +169,46 @@ test('random full games at every size finish, and never leak a secret', () => {
     checkSecrets(T, n);
     ends[g.why] = (ends[g.why] ?? 0) + 1;
     // Logs can become public in the middle of a game.
-    const log = T.room.lines.filter(l => !l.includes(' start ')).join('\n'); // the start line lists the host's public choice of extras
+    const log = T.room.logs.entries.flatMap(e => e.lines).filter(l => !l.includes(' start ')).join('\n'); // the start line lists the host's public choice of extras
     assert.doesNotMatch(log, /merlin|percival|knight|assassin|morgana|mordred|oberon|traitor|true|false|Name\d/);
+    assert.equal(T.room.logs.entries.length, 1);
+    assert.match(T.room.logs.entries[0].lines.at(-1), /over winner=(loyal|plot) why=\w+$/);
   }
   assert.deepEqual(Object.keys(ends).sort(), ['missed', 'quests', 'rejects', 'struck']);
+});
+
+test('debug log: a new entry after a game ends or a player leaves, not after a reload', () => {
+  const T = start(6, [], true), logs = T.room.logs, count = () => logs.entries.length;
+  T.room.offline(T.key(6));
+  T.room.join(T.key(6), {});
+  assert.equal(count(), 1);
+  T.say(6, { t: 'leave' });
+  assert.ok(T.room.paused);
+  T.room.offline(T.key(6)); // the connection closes right after
+  assert.match(logs.entries[0].lines.at(-1), /p6 left$/);
+  T.room.join(T.key(6), {});
+  assert.equal(count(), 2);
+  assert.match(logs.entries[1].lines[0], /^0\.0 here: p1, .*; game roles quest=1/);
+  T.say(1, { t: 'lobby' });
+  assert.equal(count(), 2);
+  T.say(1, { t: 'start' });
+  assert.equal(count(), 3);
+  assert.match(logs.entries[2].lines[0], /game roles quest=1/);
+  assert.deepEqual(new Room({ send() {}, save() {}, later: () => () => {} }, structuredClone(T.room.toJSON())).logs.toJSON(), logs.toJSON());
+});
+
+test('debug log: changing a vote or a card is not recorded', () => {
+  const T = start(5, [], true), g = T.room.game, lines = w => T.room.logs.entries.at(-1).lines.filter(l => l.includes('p1 ' + w)).length;
+  for (let i = 1; i <= 5; i++) T.say(i, { t: 'ready' });
+  const l = Number(G.leaderId(g).slice(1));
+  T.say(l, { t: 'choose', id: 'p1' }); T.say(l, { t: 'choose', id: 'p2' }); T.say(l, { t: 'propose' });
+  T.say(1, { t: 'vote', yes: true }); T.say(1, { t: 'vote', yes: false });
+  assert.equal(lines('vote'), 1);
+  for (let i = 1; i <= 5; i++) T.say(i, { t: 'vote', yes: true });
+  T.tick();
+  assert.equal(g.phase, 'task');
+  T.say(1, { t: 'play', fail: false }); T.say(1, { t: 'play', fail: false });
+  assert.equal(lines('play'), 1);
 });
 
 test('play pauses while someone is away, and they come back to their own seat', () => {
