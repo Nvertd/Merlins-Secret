@@ -23,6 +23,7 @@ Durable Object per room deals the characters and checks every move.
 | `docs/net.js` | Connection to the server |
 | `docs/app.js`, `docs/style.css`, `docs/art.js` | Interface and drawings |
 | `docs/addressbar.js` | Keeps the address bar hidden while playing on an iPhone |
+| `docs/hints.js` | Shows labels right away on hover, in place of the browser's slow tooltips |
 | `docs/debuglog.js` | Debug mode's log entries and the files made from them |
 | `docs/strings.js` | All text |
 | `worker/index.js` | Cloudflare wrapper around `room.js` |

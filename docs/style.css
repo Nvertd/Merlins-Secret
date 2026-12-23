@@ -410,6 +410,10 @@ dialog dt { font-weight: 800; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
+/* ---- Hover labels (hints.js) ---- */
+.hint { display: none; position: fixed; inset: auto; z-index: 20; margin: 0; border: 1px solid var(--line); width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 7px 12px; border-radius: 10px; color: var(--ink); background: var(--raise); box-shadow: 0 8px 24px #0006; font-size: .875rem; font-weight: 600; line-height: 1.35; overflow: visible; pointer-events: none; }
+.hint.on { display: block; animation: fade .1s; }
+
 /* ---- Debug page ---- */
 .withicon { display: inline-flex; align-items: center; gap: 8px; }
 .loglist { display: grid; align-content: start; max-height: min(300px, 40dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

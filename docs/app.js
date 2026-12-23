@@ -5,6 +5,7 @@ import { randomName } from './names.js';
 import { artSvg } from './art.js';
 import { entryName, logFile, githubLink } from './debuglog.js';
 import { keepBarShrunk, barShowing } from './addressbar.js';
+import './hints.js'; // titles show at once on hover
 import { REPORT_REPO, LOG_BRANCH } from './config.js';
 import { cleanName, NAME_MAX, VOTES_MS, CARD_MS, GAP_MS, resultMs } from './room.js';
 import qrcode from './vendor/qrcode.js';
