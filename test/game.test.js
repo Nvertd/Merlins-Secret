@@ -7,6 +7,7 @@ import { FIRST, SECOND } from '../docs/names.js';
 import { STRINGS } from '../docs/strings.js';
 import { artSvg } from '../docs/art.js';
 import { stamped } from '../stamp.js';
+import { CHANGES } from '../docs/changes.js';
 
 const below = n => Math.floor(Math.random() * n);
 const ids = n => Array.from({ length: n }, (_, i) => 'p' + (i + 1));
@@ -279,4 +280,13 @@ test('texts, drawings, names and the build tag are complete', () => {
   const app = readFileSync(new URL('../docs/app.js', import.meta.url), 'utf8');
   for (const [, k] of app.matchAll(/\bt\('(\w+)'/g)) if (!k.endsWith('_')) assert.ok(k in STRINGS.en, 'missing text ' + k);
   assert.equal(stamped(), readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8'), 'run npm run stamp');
+});
+
+test('change log: newest first, every entry with its build', () => {
+  const dates = CHANGES.map(c => c.date);
+  assert.deepEqual(dates, [...new Set(dates)].sort().reverse());
+  for (const x of CHANGES.flatMap(c => c.items)) {
+    assert.ok(x.en);
+    assert.match(x.build, /^[0-9a-f]{7}$/, x.en + ': run `npm run stamp`');
+  }
 });

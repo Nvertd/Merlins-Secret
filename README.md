@@ -26,6 +26,7 @@ Durable Object per room deals the characters and checks every move.
 | `docs/hints.js` | Shows labels right away on hover, in place of the browser's slow tooltips |
 | `docs/debuglog.js` | Debug mode's log entries and the files made from them |
 | `docs/strings.js` | All text |
+| `docs/changes.js` | The change log: add what players would notice, with `build: 'new'` |
 | `worker/index.js` | Cloudflare wrapper around `room.js` |
 
     npm install

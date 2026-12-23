@@ -65,12 +65,6 @@ export const STRINGS = {
     err_missing: 'There is no open room with that code. Check it with your host.', err_playing: 'That room is in the middle of a game. Ask the host to return to the room, then join.', err_full: 'That room already has 10 players.',
     err_removed: 'The host removed you from the room.', err_bad: 'Could not join. Reload and try again.', err_picture: 'That file could not be read as a picture. Try a JPG or PNG.', err_code: 'Room codes have 5 letters or numbers.',
     // Newest first: [date, short title]. Group small changes, and leave out ones players won't notice.
-    changeLog: [
-      ['2026-12-23', 'Full screen button, and a hidden address bar on iPhones'],
-      ['2026-12-23', 'Settings window in the room too'],
-      ['2026-12-22', 'New name and setting: Merlin\u2019s Secret, in Camelot'],
-      ['2026-12-22', 'First version, as Daggers of Rome'],
-    ],
     rules: [
       ['Two sides', 'The loyal need three of the five quests to succeed. The traitors need three to fail. Your character is secret.'],
       ['The team', 'The leader picks who goes. Everyone votes on it. More than half must approve, or the next player becomes leader. Five rejections in a row and the traitors win.'],

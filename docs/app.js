@@ -1,6 +1,7 @@
 import { PLOTTERS, CREWS, MIN_PLAYERS, MAX_PLAYERS, MAX_REJECTS, EXTRA_KEYS, failsNeeded, fitting, sideOf } from './game.js';
 import { connect, playersHere, trace, VERSION } from './net.js';
 import { t, fill } from './strings.js';
+import { CHANGES } from './changes.js';
 import { randomName } from './names.js';
 import { artSvg } from './art.js';
 import { entryName, logFile, githubLink } from './debuglog.js';
@@ -203,10 +204,16 @@ function howTo() {
     close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
 
+const buildLine = (text = `build ${BUILD}`) => el('.build', {}, el('small.muted', {}, text),
+  el('button.logbtn', { type: 'button', title: t('changes'), ariaLabel: t('changes'), onclick: e => { e.currentTarget.closest('dialog')?.close(); changeLog(); } }, icon(HISTORY)));
 function changeLog() {
-  const day = d => new Date(d + 'T00:00').toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
-  const list = el('ol.timeline', { tabIndex: 0 }, t('changeLog').map(([date, title], i, all) => el('li', {}, el('time', { dateTime: date }, all[i - 1]?.[0] === date ? '' : day(date)) /* once per day */, el('span', {}, title))));
-  dialog(el('h2', {}, t('changes')), list, close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
+  const day = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  let shown;
+  dialog(el('h2', {}, t('changes')), el('ol.timeline', { tabIndex: 0 }, CHANGES.flatMap(c => c.items.map((x, i) => {
+    const same = shown === (shown = x.build); // a build is named once, on its first entry
+    return el('li', {}, el('.when', {}, !i && el('time', { dateTime: c.date }, day.format(new Date(c.date))), !same && el('small', {}, x.build)), el('span', {}, x.en));
+  }))),
+    close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
 }
 
 // ---- Identity: survives reloads, but separate tabs are separate players -----
@@ -288,7 +295,7 @@ function connecting() {
   const more = el('details', {}, el('summary', {}, t('details')), log);
   const copy = el('button.btn', { onclick: copyReport }, t('copyReport')), send = sendButton('.primary'), privacy = el('small.muted', {}, t('reportNote'));
   screen(el('.home', {}, el('div.homebox', {}, el('h2', {}, t('connecting')), el('ol.steps', {}, steps), why, tries, more,
-    el('.row', {}, send, copy, el('button.btn', { onclick: () => quit() }, t('cancel'))), privacy, el('small.muted', {}, `v${VERSION} \u00b7 ${BUILD}`))));
+    el('.row', {}, send, copy, el('button.btn', { onclick: () => quit() }, t('cancel'))), privacy, buildLine(`v${VERSION} \u00b7 ${BUILD}`))));
   let best = 0; // the furthest any attempt got says most about the cause
   const paint = () => {
     if (!log.isConnected) { clearInterval(tick); trace.onChange = null; return; }
@@ -348,10 +355,9 @@ function settings() {
   const option = (path, label, run, cls = '') => close => el('button.btn.option' + cls, { type: 'button', onclick: () => { close(); run(); } }, icon(path), label);
   const d = dialog(el('h2', {}, t('settings')), close => el('.options', {},
     option(SIGNAL, t('connInfo'), connInfo)(close),
-    option(HISTORY, t('changes'), changeLog)(close),
     state.you === state.host && state.game && state.game.phase !== 'over' && option(STOP, t('endGame'), endGame)(close),
     option(EXIT, t('leave'), leave, '.danger')(close)),
-    el('small.muted.build', {}, `build ${BUILD}`),
+    buildLine(),
     close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
   d.classList.add('settings');
   const ring = el('span.countdown', { ariaHidden: 'true' });
@@ -486,7 +492,7 @@ function home(error) {
     err.textContent = t('err_code');
     err.hidden = false;
   };
-  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, fullButton() ?? '', themeButton()), el('.corner.low', {}, el('button.link.iconbtn', { type: 'button', title: t('changes'), ariaLabel: t('changes'), onclick: changeLog }, icon(HISTORY))), el('div.homebox.split', {},
+  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, fullButton() ?? '', themeButton()), el('div.homebox.split', {},
     el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['percival', 'assassin', 'merlin'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
     el('.setup', {}, profileFields(draft), err,
     el('.actions', {},
@@ -495,7 +501,7 @@ function home(error) {
         ? el('button.btn.primary', { onclick: () => enter(invited, false) }, t('joinRoom', { code: invited }))
         : [create, debugSetting(),
            el('form.joinrow', { onsubmit: join }, field, el('button.btn', {}, t('join')))],
-      el('button.btn', { onclick: howTo }, t('howTo'))), el('small.muted.build', {}, `build ${BUILD}`)))));
+      el('button.btn', { onclick: howTo }, t('howTo'))), buildLine()))));
   if (back) watchBack(back, last, until, () => create.classList.add('primary'));
 }
 
