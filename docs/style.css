@@ -123,10 +123,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .home { position: relative; }
 /* Dates on the left, a line with a dot for each entry, titles on the right. Long lists scroll. */
 .timeline { list-style: none; padding: 0; max-height: min(400px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
-.timeline li { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 36px; align-items: center; min-height: 56px; padding: 8px 6px 8px 0; font-weight: 600; line-height: 1.3; }
+.timeline li { position: relative; display: grid; grid-template-columns: 106px minmax(0, 1fr); gap: 36px; align-items: center; min-height: 56px; padding: 8px 6px 8px 0; font-weight: 600; line-height: 1.3; }
 .timeline .when { display: grid; text-align: right; color: var(--muted); font-size: .875rem; font-weight: 500; white-space: nowrap; }
+.timeline time { color: #fff; font-size: calc(.875rem + 2pt); font-weight: 600; line-height: 1.25; }
+[data-theme="light"] .timeline time { color: var(--ink); }
 .timeline .when small { font-size: .75rem; }
-.timeline li::before, .timeline li::after { content: ""; position: absolute; left: 110px; transform: translateX(-50%); background: var(--ink); }
+.timeline li::before, .timeline li::after { content: ""; position: absolute; left: 124px; transform: translateX(-50%); background: var(--ink); }
 .timeline li::before { top: 0; bottom: 0; width: 2px; }
 .timeline li::after { top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
 .icon { display: grid; place-items: center; }
@@ -408,9 +410,8 @@ dialog dt { font-weight: 800; }
   .coderow h1 { font-size: 1.875rem; }
 }
 @media (max-width: 559px) {
-  .timeline li { grid-template-columns: 86px minmax(0, 1fr); gap: 32px; font-size: .9375rem; }
-  .timeline .when { font-size: .8125rem; }
-  .timeline li::before, .timeline li::after { left: 102px; }
+  .timeline li { grid-template-columns: 104px minmax(0, 1fr); gap: 28px; font-size: .9375rem; }
+  .timeline li::before, .timeline li::after { left: 118px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
