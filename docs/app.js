@@ -493,7 +493,7 @@ function home(error) {
     err.hidden = false;
   };
   screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, fullButton() ?? '', themeButton()), el('div.homebox.split', {},
-    el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['percival', 'assassin', 'merlin'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
+    el('.brand', {}, fan(), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
     el('.setup', {}, profileFields(draft), err,
     el('.actions', {},
       back,
@@ -566,6 +566,46 @@ const roleName = r => t('role')[r][0];
 const questName = d => t('quest')[d];
 function roleCard(role) {
   return el('.rolecard.' + sideOf(role), {}, art(role), el('b', {}, roleName(role)), el('small', {}, t('side')[sideOf(role)]));
+}
+// The home page's three cards. They lean toward the pointer, and a tap turns one over to
+// somebody else: nobody here is who they seem.
+function fan() {
+  const shown = ['percival', 'assassin', 'merlin'];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return el('.fan', { ariaHidden: 'true' }, shown.map((first, i) => {
+    const front = el('.facing.' + first, {}, roleCard(first)), sides = el('.sides', {}, front, cardBack()), card = el('.turncard', {}, sides);
+    card.style.setProperty('--i', i);
+    const lean = (x, y) => { card.style.setProperty('--x', x); card.style.setProperty('--y', y); };
+    const follow = e => {
+      const r = card.getBoundingClientRect();
+      card.classList.add('near');
+      lean(((e.clientX - r.left) / r.width - .5).toFixed(3), ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    };
+    const rest = () => { card.classList.remove('near'); lean(0, 0); };
+    card.addEventListener('pointerdown', follow);
+    card.addEventListener('pointermove', follow);
+    for (const type of ['pointerleave', 'pointercancel']) card.addEventListener(type, rest);
+    let turning = false;
+    const swap = () => {
+      const others = Object.keys(t('role')).filter(r => !shown.includes(r));
+      shown[i] = others[Math.floor(Math.random() * others.length)];
+      front.className = 'facing ' + shown[i];
+      front.replaceChildren(roleCard(shown[i]));
+    };
+    card.addEventListener('click', () => {
+      if (turning) return;
+      if (still) return swap();
+      turning = true;
+      const turn = (from, to, easing) => sides.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], { duration: 320, easing, fill: 'forwards' });
+      const away = turn(0, 180, 'ease-in');
+      away.onfinish = () => {
+        swap(); // while only the back shows
+        const back = turn(180, 360, 'cubic-bezier(.3, .7, .2, 1)');
+        back.onfinish = () => { away.cancel(); back.cancel(); turning = false; };
+      };
+    });
+    return card;
+  }));
 }
 const cardBack = () => el('.rolecard.back', {}, icon(STAR));
 const person = (id, more) => el('.wperson', {}, face(id), el('span.pname', {}, nameOf(id)), more ?? '');

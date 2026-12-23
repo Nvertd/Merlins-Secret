@@ -5,6 +5,7 @@ export const CHANGES = [
   {
     date: '2026-12-23',
     items: [
+      { build: 'ed4d78f', en: 'Cards on the home page move, and turn over when tapped' },
       { build: 'aba557e', en: 'Full screen button, and a hidden address bar on iPhones' },
       { build: 'aba557e', en: 'Settings window in the room too' },
     ],

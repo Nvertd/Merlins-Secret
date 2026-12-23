@@ -188,6 +188,28 @@ summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 .rolecard.back { place-items: center; grid-template-rows: 1fr; background: var(--back); color: var(--back-mark); }
 .rolecard.back .icon svg { width: calc(var(--cw, 104px) * .5); height: auto; }
 .fan { display: flex; gap: 10px; --cw: 92px; }
+.turncard { --x: 0; --y: 0; perspective: 600px; cursor: pointer; user-select: none; -webkit-user-select: none; animation: fade .3s calc(var(--i) * 140ms) backwards; }
+.sides { position: relative; transform-style: preserve-3d; animation: deal .8s var(--ease) calc(var(--i) * 140ms) backwards; }
+.sides > * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.sides > .back { position: absolute; inset: 0; width: auto; transform: rotateY(180deg); }
+/* The lean is on the faces' own cards, so that it adds to the turn. */
+.facing .rolecard { transition: transform .35s var(--ease); }
+.near .facing .rolecard { transform: perspective(600px) translateY(-5px) rotateX(calc(var(--y) * -26deg)) rotateY(calc(var(--x) * 30deg)); transition-duration: .08s; }
+.turncard:active .facing .rolecard { transition-duration: .15s; }
+@keyframes deal { from { transform: translateY(20px) rotateY(180deg); } 35% { transform: rotateY(180deg); } }
+/* Each character has a small habit. It shows now and then, and at once when someone comes near. */
+.fan .art :is(svg, g) { transform-box: fill-box; transform-origin: center; }
+.facing .art svg { animation: nod 6s ease-in-out calc(1.5s + var(--i) * 1.7s) infinite; }
+.facing.assassin .art svg { animation-name: stab; }
+.facing.merlin .art svg { animation: none; }
+.facing.merlin .hat { transform-origin: 50% 100%; animation: tip 6s ease-in-out calc(1.5s + var(--i) * 1.7s) infinite; }
+.facing.merlin .spark { animation: twinkle 2.4s ease-in-out infinite; }
+.near .facing .art svg, .near .facing.merlin .hat { animation-duration: 1.6s; animation-delay: 0s; }
+.near .facing.merlin .spark { animation-duration: .8s; }
+@keyframes nod { 0%, 30%, 100% { transform: none; } 8% { transform: rotate(-7deg); } 18% { transform: rotate(6deg); } }
+@keyframes stab { 0%, 30%, 100% { transform: none; } 8% { transform: translateY(-9%); } 13% { transform: translateY(8%); } }
+@keyframes tip { 0%, 34%, 100% { transform: none; } 10%, 22% { transform: translateY(-14%) rotate(6deg); } }
+@keyframes twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(.45) rotate(45deg); opacity: .5; } }
 .keep svg { transform: none !important; } .keep a { color: inherit; }
 .toggles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .toggles button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 8px; border-radius: 12px; background: var(--surface); color: var(--muted); text-align: center; transition: background .2s, box-shadow .2s, opacity .2s; }

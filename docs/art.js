@@ -1,8 +1,9 @@
 // Original line drawings on a 48 by 48 grid. .f shapes are soft fills behind the lines.
 const f = d => `<path class="f" d="${d}"/>`, l = d => `<path d="${d}"/>`;
+const g = (name, inside) => `<g class="${name}">${inside}</g>`; // parts that move on the home page
 const ART = {
   // Characters
-  merlin: f('M28 5l9 27H11C16 24 20 12 28 5z') + l('M28 5l9 27H11C16 24 20 12 28 5zM5 36c8-5 30-5 38 0-9 6-29 6-38 0z') + l('M24 17v7M20.5 20.500h7M31 26v.01M40 10v5M37.500 12.500h5'),
+  merlin: g('hat', f('M28 5l9 27H11C16 24 20 12 28 5z') + l('M28 5l9 27H11C16 24 20 12 28 5zM24 17v7M20.5 20.500h7M31 26v.01')) + l('M5 36c8-5 30-5 38 0-9 6-29 6-38 0z') + g('spark', l('M40 10v5M37.500 12.500h5')),
   percival: f('M11 22a13 15 0 0 1 26 0v13l-13 8-13-8z') + l('M11 22a13 15 0 0 1 26 0v13l-13 8-13-8zM11 23h26M24 23v20M16 30h3M29 30h3M16 35h3M29 35h3') + l('M24 7c2-4 7-4 10-2-2 0-4 2-4 4'),
   knight: f('M24 5l16 5v13c0 10-6 16-16 20C14 39 8 33 8 23V10z') + l('M24 5l16 5v13c0 10-6 16-16 20C14 39 8 33 8 23V10z') + l('M14 27l10-9 10 9M14 34l10-9 10 9'),
   assassin: f('M20 18h8l-4 26z') + l('M20 18h8l-4 26zM14 18h20M24 18V8M20.500 6h7') + l('M24 24v8'),
