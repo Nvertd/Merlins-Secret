@@ -343,12 +343,14 @@ function quit(error) {
 // Everything about this room or game in one place. Ending and leaving still ask first.
 // It closes by itself when the border has drained.
 const SETTINGS_MS = 3250;
+const settingsButton = () => el('button.link.iconbtn', { type: 'button', title: t('settings'), ariaLabel: t('settings'), onclick: settings }, icon(GEAR));
 function settings() {
-  const option = (path, label, run) => close => el('button.btn.option', { type: 'button', onclick: () => { close(); run(); } }, icon(path), label);
+  const option = (path, label, run, cls = '') => close => el('button.btn.option' + cls, { type: 'button', onclick: () => { close(); run(); } }, icon(path), label);
   const d = dialog(el('h2', {}, t('settings')), close => el('.options', {},
     option(SIGNAL, t('connInfo'), connInfo)(close),
+    option(HISTORY, t('changes'), changeLog)(close),
     state.you === state.host && state.game && state.game.phase !== 'over' && option(STOP, t('endGame'), endGame)(close),
-    option(EXIT, t('leave'), leave)(close)),
+    option(EXIT, t('leave'), leave, '.danger')(close)),
     el('small.muted.build', {}, `build ${BUILD}`),
     close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
   d.classList.add('settings');
@@ -540,7 +542,7 @@ function lobby() {
   const exit = el('button.link.iconbtn', { type: 'button', title: t('leave'), ariaLabel: t('leave'), onclick: leave }, icon(EXIT));
   screen(el('.home.lobby', {}, el('.corner.left', {}, exit), el('.corner', {}, debugTools(),
     el('button.btn.howto', { type: 'button', onclick: howTo }, t('howTo')),
-    el('button.link.iconbtn', { type: 'button', title: t('settings'), ariaLabel: t('settings'), onclick: settings }, icon(GEAR)), fullButton() ?? '', themeButton()), el('div.homebox', {},
+    settingsButton(), fullButton() ?? '', themeButton()), el('div.homebox', {},
     el('.lobbyside', {}, el('.share', {},
       el('button.qrbtn', { type: 'button', title: t('copyLink'), ariaLabel: t('copyLink'), onclick: copyLink }, qr(), el('small.muted', {}, t('clickCopy'))),
       el('.coderow', {}, el('h1', {}, code), el('button.iconbtn', { type: 'button', title: t('copyCode'), ariaLabel: t('copyCode'), onclick: copyCode }, icon(COPY)))),
@@ -650,7 +652,7 @@ function buildTable(g) {
   T.role = el('button.myrole', { type: 'button', title: t('peek'), ariaLabel: t('peek'), onclick: peek }, cardBack());
   const others = T.people.filter(P => !P.mine).sort((a, b) => a.order - b.order), self = T.people[mineAt];
   T.view = el('.game', {},
-    el('header.top', {}, T.debug = el('span'), tool(BOOK, t('rulesShort'), howTo), tool(GEAR, t('settings'), settings), fullButton() ?? '', themeButton()),
+    el('header.top', {}, T.debug = el('span'), tool(BOOK, t('rulesShort'), howTo), settingsButton(), fullButton() ?? '', themeButton()),
     el('.table', {}, el('.core', {}, el('.track', {}, el('.quests', {}, T.quests), T.pips), el('.middle', {}, T.status, T.stage, T.extra)),
       el('.others', { role: 'group', ariaLabel: t('table') }, others.map(P => P.root)), el('.mine', {}, self.root, T.role)));
   screen(T.view);
