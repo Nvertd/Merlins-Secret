@@ -22,6 +22,7 @@ Durable Object per room deals the characters and checks every move.
 | `docs/room.js` | The referee: players, steps, timing |
 | `docs/net.js` | Connection to the server |
 | `docs/app.js`, `docs/style.css`, `docs/art.js` | Interface and drawings |
+| `docs/addressbar.js` | Keeps the address bar hidden while playing on an iPhone |
 | `docs/strings.js` | All text |
 | `worker/index.js` | Cloudflare wrapper around `room.js` |
 
