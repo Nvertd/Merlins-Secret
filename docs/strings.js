@@ -4,6 +4,10 @@ export const STRINGS = {
     sep: ', ', title: 'Merlin’s Secret', tagline: 'Five quests for Camelot. Not everyone at this table wants them to succeed.',
     madeBy: 'Inspired by The Resistance: Avalon, designed by Don Eskridge.\nmade by {maker} with {claude}',
     toLight: 'Switch to light mode', toDark: 'Switch to dark mode', allGames: 'All games',
+    enterFull: 'Full screen', exitFull: 'Exit full screen', err_full_screen: 'This browser didn\u2019t allow full screen.',
+    homeScreen: 'This browser can\u2019t go full screen, but the game can open like an app.',
+    homeStep1: 'Tap the browser\u2019s Share button', homeStep2: 'Choose \u201cAdd to Home Screen\u201d', homeStep3: 'Open the game from there',
+    homeRoom: 'Do this between games. Your seat, name and picture stay in this browser, so join again with the room code.',
     yourName: 'Your name', namePlaceholder: 'Name', nameRule: 'English letters and numbers, up to {n}', randomName: 'Random name', changePicture: 'Change picture', removePicture: 'Remove picture',
     createRoom: 'Create a room', roomCode: 'Room code', join: 'Join', joinRoom: 'Join room {code}', backTo: 'Back to room {code}',
     changes: 'Change log',
@@ -63,6 +67,7 @@ export const STRINGS = {
     err_removed: 'The host removed you from the room.', err_bad: 'Could not join. Reload and try again.', err_picture: 'That file could not be read as a picture. Try a JPG or PNG.', err_code: 'Room codes have 5 letters or numbers.',
     // Newest first: [date, short title]. Group small changes, and leave out ones players won't notice.
     changeLog: [
+      ['2026-12-23', 'Full screen button'],
       ['2026-12-22', 'New name and setting: Merlin\u2019s Secret, in Camelot'],
       ['2026-12-22', 'First version, as Daggers of Rome'],
     ],

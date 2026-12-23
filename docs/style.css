@@ -118,6 +118,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .lobby { padding-top: 64px; } /* keep the QR code clear of the corner buttons */
 .home { position: relative; }
 .corner.low { top: auto; bottom: 8px; }
+.tip { list-style: none; padding: 0; display: grid; gap: 10px; }
+.tip li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.tip b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--line); font-size: .875rem; }
 /* Dates on the left, a line with a dot for each entry, titles on the right. Long lists scroll. */
 .timeline { list-style: none; padding: 0; max-height: min(400px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
 .timeline li { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 36px; align-items: center; min-height: 56px; padding: 8px 6px 8px 0; font-weight: 600; line-height: 1.3; }

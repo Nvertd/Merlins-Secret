@@ -75,6 +75,39 @@ const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h
 
 const art = key => { const e = el('span.art', { ariaHidden: 'true' }); e.innerHTML = artSvg(key); return e; };
 
+const ENTER_FULL = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', EXIT_FULL = '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>';
+const page = document.documentElement;
+const isFull = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement);
+const canFull = !!(document.fullscreenEnabled ?? document.webkitFullscreenEnabled);
+// Already opened from the Home Screen, where there are no browser bars to hide.
+const asApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function fullButton() {
+  if (asApp) return null;
+  const b = el('button.link.iconbtn.full', { type: 'button', onclick: async () => {
+    if (!canFull) return homeScreenTip();
+    try {
+      if (isFull()) await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+      else await (page.requestFullscreen ?? page.webkitRequestFullscreen).call(page);
+    } catch { toast(t('err_full_screen')); }
+  } });
+  paintFull(b);
+  return b;
+}
+function paintFull(b) {
+  b.replaceChildren(icon(isFull() ? EXIT_FULL : ENTER_FULL));
+  b.title = b.ariaLabel = t(isFull() ? 'exitFull' : 'enterFull');
+}
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => document.querySelectorAll('.full').forEach(paintFull));
+// iPhones only allow full screen for videos. From the Home Screen the game opens without browser bars.
+// The share sheet a page can open has no "Add to Home Screen", so the tip points to the browser's own button.
+const SHARE = '<path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H5.500V20.500h13V10.500H16"/>';
+function homeScreenTip() {
+  const step = (n, text, mark) => el('li', {}, el('b', {}, String(n)), el('span', {}, text), mark ?? '');
+  dialog(el('h2', {}, t('enterFull')), el('p', {}, t('homeScreen')),
+    el('ol.tip', {}, step(1, t('homeStep1'), icon(SHARE)), step(2, t('homeStep2')), step(3, t('homeStep3'))),
+    state && el('p.muted', {}, t('homeRoom')),
+    close => el('.row', {}, el('button.btn.primary', { onclick: close }, t('close'))));
+}
 function themeButton() {
   const root = document.documentElement;
   const b = el('button.link.iconbtn', { type: 'button', onclick: () => {
@@ -431,7 +464,7 @@ function home(error) {
     err.textContent = t('err_code');
     err.hidden = false;
   };
-  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, themeButton()), el('.corner.low', {}, el('button.link.iconbtn', { type: 'button', title: t('changes'), ariaLabel: t('changes'), onclick: changeLog }, icon(HISTORY))), el('div.homebox.split', {},
+  screen(el('.home', {}, el('.corner.left.keep', {}, el('a.link.iconbtn', { href: 'https://nvertd.github.io/Nvertd-Games/', title: t('allGames'), ariaLabel: t('allGames') }, icon(HOUSE))), el('.corner', {}, fullButton() ?? '', themeButton()), el('.corner.low', {}, el('button.link.iconbtn', { type: 'button', title: t('changes'), ariaLabel: t('changes'), onclick: changeLog }, icon(HISTORY))), el('div.homebox.split', {},
     el('.brand', {}, el('.fan', { ariaHidden: 'true' }, ['percival', 'assassin', 'merlin'].map(r => roleCard(r))), el('h1', {}, t('title')), credit(), el('p', {}, t('tagline'))),
     el('.setup', {}, profileFields(draft), err,
     el('.actions', {},
@@ -487,7 +520,7 @@ function lobby() {
   const exit = el('button.link.iconbtn', { type: 'button', title: t('leave'), ariaLabel: t('leave'), onclick: leave }, icon(EXIT));
   screen(el('.home.lobby', {}, el('.corner.left', {}, exit), el('.corner', {}, debugTools(),
     el('button.btn.howto', { type: 'button', onclick: howTo }, t('howTo')),
-    el('button.link.iconbtn', { type: 'button', title: t('connInfo'), ariaLabel: t('connInfo'), onclick: connInfo }, icon(SIGNAL)), themeButton()), el('div.homebox', {},
+    el('button.link.iconbtn', { type: 'button', title: t('connInfo'), ariaLabel: t('connInfo'), onclick: connInfo }, icon(SIGNAL)), fullButton() ?? '', themeButton()), el('div.homebox', {},
     el('.lobbyside', {}, el('.share', {},
       el('button.qrbtn', { type: 'button', title: t('copyLink'), ariaLabel: t('copyLink'), onclick: copyLink }, qr(), el('small.muted', {}, t('clickCopy'))),
       el('.coderow', {}, el('h1', {}, code), el('button.iconbtn', { type: 'button', title: t('copyCode'), ariaLabel: t('copyCode'), onclick: copyCode }, icon(COPY)))),
@@ -564,7 +597,7 @@ function buildTable(g) {
   T.role = el('button.myrole', { type: 'button', title: t('peek'), ariaLabel: t('peek'), onclick: peek }, cardBack());
   const others = T.people.filter(P => !P.mine).sort((a, b) => a.order - b.order), self = T.people[mineAt];
   T.view = el('.game', {},
-    el('header.top', {}, T.debug = el('span'), tool(BOOK, t('rulesShort'), howTo), tool(GEAR, t('settings'), settings), themeButton()),
+    el('header.top', {}, T.debug = el('span'), tool(BOOK, t('rulesShort'), howTo), tool(GEAR, t('settings'), settings), fullButton() ?? '', themeButton()),
     el('.table', {}, el('.core', {}, el('.track', {}, el('.quests', {}, T.quests), T.pips), el('.middle', {}, T.status, T.stage, T.extra)),
       el('.others', { role: 'group', ariaLabel: t('table') }, others.map(P => P.root)), el('.mine', {}, self.root, T.role)));
   screen(T.view);
